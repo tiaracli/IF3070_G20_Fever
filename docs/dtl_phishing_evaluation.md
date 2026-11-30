@@ -79,3 +79,10 @@ satu baris per ID holdout dengan target yang cocok. Urutan baris CSV boleh
 berbeda. Jika ketiganya lolos, skrip menulis `metrics.csv` dan `roc.png`.
 Cek ini memverifikasi keanggotaan holdout dari ekspor. Masing-masing PIC tetap
 perlu memastikan pelatihan dan tuning sesuai pembagian data yang disepakati.
+
+Bagian **Model Evaluation** di `src/Prep_Klasifikasi_Orang5.ipynb` menampilkan
+tabel dan ROC CART setelah sel **Decision Tree Learning** dijalankan.
+Untuk mengaktifkan evaluasi gabungan di notebook, letakkan
+`knn_validation.csv` dan `naive_bayes_validation.csv` di
+`output/evaluation/`. Notebook menjalankan validasi ID dan target yang sama
+sebelum menampilkan hasil gabungan.

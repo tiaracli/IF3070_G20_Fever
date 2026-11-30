@@ -26,3 +26,6 @@ NumPy 2.5.5, pandas 3.1.1, dan scikit-learn 1.9.1:
 |---|---:|---:|---:|---:|---:|
 | CART scratch | 0.9096 | 0.8947 | 0.9292 | 0.9116 | 0.9596 |
 | CART sklearn | 0.9096 | 0.8957 | 0.9280 | 0.9115 | 0.9595 |
+
+Lihat [analisis kesalahan dan eksperimen biaya](docs/dtl_phishing_evaluation.md)
+untuk kurva ROC, hasil per kelompok fitur, dan cara mengekspor prediksi validasi.

@@ -56,3 +56,26 @@ membandingkan KNN dan Naive Bayes, gunakan split yang sama dan gabungkan
 hasil berdasarkan `id`. Untuk tiap model, periksa kecocokan `target` dan
 satu prediksi serta skor phishing per ID sebelum menghitung metrik.
 Hasil kedua model tim tersebut masih diperlukan untuk tabel dan ROC gabungan.
+
+### Tabel dan ROC gabungan
+
+Ekspor KNN dan Naive Bayes masing-masing dengan header
+`id,target,prediction,phishing_score`. Isi `prediction` dengan label asli
+model (0 atau 1) dan `phishing_score` dengan probabilitas kelas 1.
+Pakai berkas latih dengan urutan baris yang sama seperti pada run CART.
+Berkas CART dihasilkan oleh skrip validasi di atas.
+
+```bash
+python -m src.compare_phishing_models \
+  --train-csv /path/to/train.csv \
+  --cart-csv /tmp/phishing-evaluation/validation_predictions.csv \
+  --knn-csv /path/to/knn_validation.csv \
+  --naive-bayes-csv /path/to/naive_bayes_validation.csv \
+  --output-dir /tmp/phishing-comparison
+```
+
+Skrip merekonstruksi holdout dari data latih. Setiap CSV harus berisi tepat
+satu baris per ID holdout dengan target yang cocok. Urutan baris CSV boleh
+berbeda. Jika ketiganya lolos, skrip menulis `metrics.csv` dan `roc.png`.
+Cek ini memverifikasi keanggotaan holdout dari ekspor. Masing-masing PIC tetap
+perlu memastikan pelatihan dan tuning sesuai pembagian data yang disepakati.

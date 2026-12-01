@@ -1,0 +1,13 @@
+config,ΔAUC KNN,naik KNN,ΔAUC LogReg,naik LogReg,ΔAUC NB,ΔAUC HGB probe,kesimpulan
+rec top100,0.0101,15/15,0.0016,14/15,,,naik konsisten (KNN & LogReg)
+baseline top45,0.0094,15/15,-0.003,0/15,,,naik di KNN saja
+binning+interaction,0.0091,15/15,0.0023,15/15,,,naik konsisten (KNN & LogReg)
+"rec, 10 bin",0.0089,15/15,0.0038,15/15,,,naik konsisten (KNN & LogReg)
+rec,0.0088,15/15,0.0036,15/15,,,naik konsisten (KNN & LogReg)
++all,0.0087,15/15,0.0036,15/15,0.0447,-0.0006,naik konsisten (KNN & LogReg)
+baseline top60,0.007,15/15,-0.0005,3/15,,,naik di KNN saja
++binning,0.0067,15/15,0.002,15/15,0.0344,0.0001,naik konsisten (KNN & LogReg)
++interaction,0.0028,14/15,0.0008,14/15,0.0211,-0.0,naik konsisten (KNN & LogReg)
++flag_count,0.0006,13/15,-0.0,4/15,0.002,-0.0001,naik di KNN saja
++ratio,-0.0004,6/15,0.0017,15/15,0.0095,-0.0004,naik di LogReg saja
++missing,-0.0004,3/15,-0.0,4/15,-0.0,-0.0,netral

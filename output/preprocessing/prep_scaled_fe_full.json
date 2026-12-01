@@ -1,0 +1,1737 @@
+{
+  "config": {
+    "mode": "scaled",
+    "missing_indicator_min_rate": 0.1,
+    "quasi_constant_threshold": 0.999,
+    "log_transform": true,
+    "skew_threshold": 1.0,
+    "clip_quantiles": [
+      0.005,
+      0.995
+    ],
+    "scale": true,
+    "pca_components": null,
+    "feature_groups": [
+      "ratio",
+      "flag_count",
+      "binning",
+      "interaction"
+    ],
+    "fe_params": null,
+    "select_top_k": null
+  },
+  "fitted": true,
+  "params": {
+    "input_columns_": [
+      "panjang_url",
+      "panjang_hostname",
+      "alamat_ip",
+      "jumlah_titik",
+      "jumlah_tanda_hubung",
+      "jumlah_at",
+      "jumlah_tanda_tanya",
+      "jumlah_dan",
+      "jumlah_sama_dengan",
+      "jumlah_garis_bawah",
+      "jumlah_tilde",
+      "jumlah_persen",
+      "jumlah_garis_miring",
+      "jumlah_bintang",
+      "jumlah_titik_dua",
+      "jumlah_koma",
+      "jumlah_titik_koma",
+      "jumlah_dolar",
+      "jumlah_spasi",
+      "jumlah_www",
+      "jumlah_com",
+      "jumlah_garis_miring_ganda",
+      "http_di_path",
+      "token_https",
+      "domain_punycode",
+      "port_nonstandar",
+      "tld_di_path",
+      "tld_di_subdomain",
+      "subdomain_abnormal",
+      "jumlah_subdomain",
+      "awalan_akhiran",
+      "domain_acak",
+      "layanan_pemendek",
+      "ekstensi_path",
+      "jumlah_redirect",
+      "jumlah_redirect_eksternal",
+      "panjang_kata_mentah",
+      "pengulangan_karakter",
+      "kata_terpendek_mentah",
+      "kata_terpendek_host",
+      "kata_terpendek_path",
+      "kata_terpanjang_mentah",
+      "kata_terpanjang_host",
+      "kata_terpanjang_path",
+      "petunjuk_phishing",
+      "domain_di_merek",
+      "merek_di_subdomain",
+      "merek_di_path",
+      "tld_mencurigakan",
+      "laporan_statistik",
+      "jumlah_hyperlink",
+      "jumlah_css_eksternal",
+      "formulir_login",
+      "favicon_eksternal",
+      "penggunaan_iframe",
+      "jendela_popup",
+      "event_onmouseover",
+      "klik_kanan",
+      "judul_kosong",
+      "domain_di_judul",
+      "domain_dengan_copyright",
+      "domain_terdaftar_whois",
+      "durasi_registrasi_domain",
+      "usia_domain",
+      "lalu_lintas_web",
+      "catatan_dns",
+      "indeks_google",
+      "peringkat_halaman",
+      "rasio_digit_url",
+      "rasio_digit_host",
+      "rata_kata_mentah",
+      "rata_kata_host",
+      "rata_kata_path",
+      "rasio_hyperlink_internal",
+      "rasio_hyperlink_eksternal",
+      "rasio_redirect_eksternal",
+      "rasio_error_eksternal",
+      "tautan_dalam_tag",
+      "rasio_media_internal",
+      "rasio_media_eksternal",
+      "anchor_aman"
+    ],
+    "indicator_cols_": [
+      "jumlah_css_eksternal",
+      "usia_domain",
+      "fe_slash_per_len",
+      "fe_css_per_link",
+      "fe_reg_age_ratio",
+      "fe_log_traffic_per_age",
+      "fe_x_indeks_google__usia_domain",
+      "fe_x_peringkat_halaman__usia_domain"
+    ],
+    "dropped_cols_": [
+      "jumlah_koma",
+      "jumlah_dolar",
+      "fe_bin_lalu_lintas_web_0",
+      "fe_bin_peringkat_halaman_0",
+      "fe_bin_rasio_digit_url_0"
+    ],
+    "log_cols_": [
+      "panjang_url",
+      "panjang_hostname",
+      "jumlah_titik",
+      "jumlah_tanda_hubung",
+      "jumlah_at",
+      "jumlah_tanda_tanya",
+      "jumlah_dan",
+      "jumlah_sama_dengan",
+      "jumlah_garis_bawah",
+      "jumlah_persen",
+      "jumlah_garis_miring",
+      "jumlah_titik_koma",
+      "jumlah_spasi",
+      "jumlah_www",
+      "jumlah_com",
+      "http_di_path",
+      "jumlah_redirect",
+      "panjang_kata_mentah",
+      "pengulangan_karakter",
+      "kata_terpendek_mentah",
+      "kata_terpendek_host",
+      "kata_terpendek_path",
+      "kata_terpanjang_mentah",
+      "kata_terpanjang_host",
+      "kata_terpanjang_path",
+      "petunjuk_phishing",
+      "laporan_statistik",
+      "jumlah_hyperlink",
+      "jumlah_css_eksternal",
+      "durasi_registrasi_domain",
+      "lalu_lintas_web",
+      "rasio_digit_url",
+      "rasio_digit_host",
+      "rata_kata_mentah",
+      "rata_kata_host",
+      "rata_kata_path",
+      "rasio_redirect_eksternal",
+      "rasio_error_eksternal",
+      "rasio_media_eksternal",
+      "fe_special_count",
+      "fe_digit_count_url",
+      "fe_path_host_word_ratio",
+      "fe_n_link_internal",
+      "fe_n_link_external",
+      "fe_css_per_link",
+      "fe_reg_age_ratio",
+      "fe_log_traffic_per_age",
+      "fe_x_indeks_google__peringkat_halaman",
+      "fe_x_indeks_google__lalu_lintas_web",
+      "fe_x_panjang_url__rasio_digit_url"
+    ],
+    "feature_names_": [
+      "panjang_url",
+      "panjang_hostname",
+      "alamat_ip",
+      "jumlah_titik",
+      "jumlah_tanda_hubung",
+      "jumlah_at",
+      "jumlah_tanda_tanya",
+      "jumlah_dan",
+      "jumlah_sama_dengan",
+      "jumlah_garis_bawah",
+      "jumlah_tilde",
+      "jumlah_persen",
+      "jumlah_garis_miring",
+      "jumlah_bintang",
+      "jumlah_titik_dua",
+      "jumlah_titik_koma",
+      "jumlah_spasi",
+      "jumlah_www",
+      "jumlah_com",
+      "jumlah_garis_miring_ganda",
+      "http_di_path",
+      "token_https",
+      "domain_punycode",
+      "port_nonstandar",
+      "tld_di_path",
+      "tld_di_subdomain",
+      "subdomain_abnormal",
+      "jumlah_subdomain",
+      "awalan_akhiran",
+      "domain_acak",
+      "layanan_pemendek",
+      "ekstensi_path",
+      "jumlah_redirect",
+      "jumlah_redirect_eksternal",
+      "panjang_kata_mentah",
+      "pengulangan_karakter",
+      "kata_terpendek_mentah",
+      "kata_terpendek_host",
+      "kata_terpendek_path",
+      "kata_terpanjang_mentah",
+      "kata_terpanjang_host",
+      "kata_terpanjang_path",
+      "petunjuk_phishing",
+      "domain_di_merek",
+      "merek_di_subdomain",
+      "merek_di_path",
+      "tld_mencurigakan",
+      "laporan_statistik",
+      "jumlah_hyperlink",
+      "jumlah_css_eksternal",
+      "formulir_login",
+      "favicon_eksternal",
+      "penggunaan_iframe",
+      "jendela_popup",
+      "event_onmouseover",
+      "klik_kanan",
+      "judul_kosong",
+      "domain_di_judul",
+      "domain_dengan_copyright",
+      "domain_terdaftar_whois",
+      "durasi_registrasi_domain",
+      "usia_domain",
+      "lalu_lintas_web",
+      "catatan_dns",
+      "indeks_google",
+      "peringkat_halaman",
+      "rasio_digit_url",
+      "rasio_digit_host",
+      "rata_kata_mentah",
+      "rata_kata_host",
+      "rata_kata_path",
+      "rasio_hyperlink_internal",
+      "rasio_hyperlink_eksternal",
+      "rasio_redirect_eksternal",
+      "rasio_error_eksternal",
+      "tautan_dalam_tag",
+      "rasio_media_internal",
+      "rasio_media_eksternal",
+      "anchor_aman",
+      "fe_host_url_ratio",
+      "fe_dot_per_len",
+      "fe_slash_per_len",
+      "fe_special_count",
+      "fe_special_per_len",
+      "fe_digit_count_url",
+      "fe_longest_word_ratio",
+      "fe_path_host_word_ratio",
+      "fe_n_link_internal",
+      "fe_n_link_external",
+      "fe_no_hyperlink",
+      "fe_css_per_link",
+      "fe_reg_age_ratio",
+      "fe_log_traffic_per_age",
+      "fe_risk_flag_count",
+      "fe_safe_flag_count",
+      "fe_net_flag_score",
+      "fe_bin_usia_domain_0",
+      "fe_bin_usia_domain_1",
+      "fe_bin_usia_domain_2",
+      "fe_bin_usia_domain_3",
+      "fe_bin_usia_domain_4",
+      "fe_bin_lalu_lintas_web_1",
+      "fe_bin_lalu_lintas_web_2",
+      "fe_bin_lalu_lintas_web_3",
+      "fe_bin_lalu_lintas_web_4",
+      "fe_bin_jumlah_hyperlink_0",
+      "fe_bin_jumlah_hyperlink_1",
+      "fe_bin_jumlah_hyperlink_2",
+      "fe_bin_jumlah_hyperlink_3",
+      "fe_bin_jumlah_hyperlink_4",
+      "fe_bin_peringkat_halaman_1",
+      "fe_bin_peringkat_halaman_2",
+      "fe_bin_peringkat_halaman_3",
+      "fe_bin_peringkat_halaman_4",
+      "fe_bin_panjang_url_0",
+      "fe_bin_panjang_url_1",
+      "fe_bin_panjang_url_2",
+      "fe_bin_panjang_url_3",
+      "fe_bin_panjang_url_4",
+      "fe_bin_rasio_digit_url_1",
+      "fe_bin_rasio_digit_url_2",
+      "fe_bin_rasio_digit_url_3",
+      "fe_bin_durasi_registrasi_domain_0",
+      "fe_bin_durasi_registrasi_domain_1",
+      "fe_bin_durasi_registrasi_domain_2",
+      "fe_bin_durasi_registrasi_domain_3",
+      "fe_bin_durasi_registrasi_domain_4",
+      "fe_bin_kata_terpanjang_mentah_0",
+      "fe_bin_kata_terpanjang_mentah_1",
+      "fe_bin_kata_terpanjang_mentah_2",
+      "fe_bin_kata_terpanjang_mentah_3",
+      "fe_bin_kata_terpanjang_mentah_4",
+      "fe_x_indeks_google__peringkat_halaman",
+      "fe_x_indeks_google__lalu_lintas_web",
+      "fe_x_indeks_google__usia_domain",
+      "fe_x_indeks_google__jumlah_hyperlink",
+      "fe_x_indeks_google__domain_di_judul",
+      "fe_x_peringkat_halaman__usia_domain",
+      "fe_x_jumlah_hyperlink__rasio_hyperlink_internal",
+      "fe_x_panjang_url__rasio_digit_url",
+      "jumlah_css_eksternal__missing",
+      "usia_domain__missing",
+      "fe_slash_per_len__missing",
+      "fe_css_per_link__missing",
+      "fe_reg_age_ratio__missing",
+      "fe_log_traffic_per_age__missing",
+      "fe_x_indeks_google__usia_domain__missing",
+      "fe_x_peringkat_halaman__usia_domain__missing"
+    ],
+    "medians_": {
+      "panjang_url": 3.871201010907891,
+      "panjang_hostname": 2.995732273553991,
+      "alamat_ip": 0.0,
+      "jumlah_titik": 1.0986122886681098,
+      "jumlah_tanda_hubung": 0.0,
+      "jumlah_at": 0.0,
+      "jumlah_tanda_tanya": 0.0,
+      "jumlah_dan": 0.0,
+      "jumlah_sama_dengan": 0.0,
+      "jumlah_garis_bawah": 0.0,
+      "jumlah_tilde": 0.0,
+      "jumlah_persen": 0.0,
+      "jumlah_garis_miring": 1.6094379124341003,
+      "jumlah_bintang": 0.0,
+      "jumlah_titik_dua": 1.0,
+      "jumlah_titik_koma": 0.0,
+      "jumlah_spasi": 0.0,
+      "jumlah_www": 0.0,
+      "jumlah_com": 0.0,
+      "jumlah_garis_miring_ganda": 0.0,
+      "http_di_path": 0.0,
+      "token_https": 1.0,
+      "domain_punycode": 0.0,
+      "port_nonstandar": 0.0,
+      "tld_di_path": 0.0,
+      "tld_di_subdomain": 0.0,
+      "subdomain_abnormal": 0.0,
+      "jumlah_subdomain": 2.0,
+      "awalan_akhiran": 0.0,
+      "domain_acak": 0.0,
+      "layanan_pemendek": 0.0,
+      "ekstensi_path": 0.0,
+      "jumlah_redirect": 0.0,
+      "jumlah_redirect_eksternal": 0.0,
+      "panjang_kata_mentah": 1.791759469228055,
+      "pengulangan_karakter": 1.0986122886681098,
+      "kata_terpendek_mentah": 1.3862943611198906,
+      "kata_terpendek_host": 1.6094379124341003,
+      "kata_terpendek_path": 1.0986122886681098,
+      "kata_terpanjang_mentah": 2.4849066497880004,
+      "kata_terpanjang_host": 2.3978952727983707,
+      "kata_terpanjang_path": 2.0794415416798357,
+      "petunjuk_phishing": 0.0,
+      "domain_di_merek": 0.0,
+      "merek_di_subdomain": 0.0,
+      "merek_di_path": 0.0,
+      "tld_mencurigakan": 0.0,
+      "laporan_statistik": 0.0,
+      "jumlah_hyperlink": 3.5263605246161616,
+      "jumlah_css_eksternal": 0.0,
+      "formulir_login": 0.0,
+      "favicon_eksternal": 0.0,
+      "penggunaan_iframe": 0.0,
+      "jendela_popup": 0.0,
+      "event_onmouseover": 0.0,
+      "klik_kanan": 0.0,
+      "judul_kosong": 0.0,
+      "domain_di_judul": 1.0,
+      "domain_dengan_copyright": 0.0,
+      "domain_terdaftar_whois": 0.0,
+      "durasi_registrasi_domain": 5.5053315359323625,
+      "usia_domain": 5058.5,
+      "lalu_lintas_web": 7.68662133494462,
+      "catatan_dns": 0.0,
+      "indeks_google": 1.0,
+      "peringkat_halaman": 3.0,
+      "rasio_digit_url": 0.0,
+      "rasio_digit_host": 0.0,
+      "rata_kata_mentah": 2.0061381466469492,
+      "rata_kata_host": 2.07619171227216,
+      "rata_kata_path": 1.7684950905757397,
+      "rasio_hyperlink_internal": 0.7381331732382701,
+      "rasio_hyperlink_eksternal": 0.135519924780135,
+      "rasio_redirect_eksternal": 0.0,
+      "rasio_error_eksternal": 0.0,
+      "tautan_dalam_tag": 59.52919489085546,
+      "rasio_media_internal": 9.077774984046538,
+      "rasio_media_eksternal": 0.0,
+      "anchor_aman": 22.565898385004463,
+      "fe_host_url_ratio": 0.40625,
+      "fe_dot_per_len": 0.0425531914893617,
+      "fe_slash_per_len": 0.08,
+      "fe_special_count": 1.0986122886681098,
+      "fe_special_per_len": 0.046511627906976744,
+      "fe_digit_count_url": 0.0,
+      "fe_longest_word_ratio": 0.24285714285714285,
+      "fe_path_host_word_ratio": 0.50765557633637,
+      "fe_n_link_internal": 3.0590019324069666,
+      "fe_n_link_external": 2.0808445916051346,
+      "fe_no_hyperlink": 0.0,
+      "fe_css_per_link": 0.0,
+      "fe_reg_age_ratio": 0.06209896907392402,
+      "fe_log_traffic_per_age": 0.5737017699694342,
+      "fe_risk_flag_count": 3.0,
+      "fe_safe_flag_count": 1.0,
+      "fe_net_flag_score": 2.0,
+      "fe_bin_usia_domain_0": 0.0,
+      "fe_bin_usia_domain_1": 0.0,
+      "fe_bin_usia_domain_2": 0.0,
+      "fe_bin_usia_domain_3": 0.0,
+      "fe_bin_usia_domain_4": 0.0,
+      "fe_bin_lalu_lintas_web_1": 0.0,
+      "fe_bin_lalu_lintas_web_2": 0.0,
+      "fe_bin_lalu_lintas_web_3": 0.0,
+      "fe_bin_lalu_lintas_web_4": 0.0,
+      "fe_bin_jumlah_hyperlink_0": 0.0,
+      "fe_bin_jumlah_hyperlink_1": 0.0,
+      "fe_bin_jumlah_hyperlink_2": 0.0,
+      "fe_bin_jumlah_hyperlink_3": 0.0,
+      "fe_bin_jumlah_hyperlink_4": 0.0,
+      "fe_bin_peringkat_halaman_1": 0.0,
+      "fe_bin_peringkat_halaman_2": 0.0,
+      "fe_bin_peringkat_halaman_3": 0.0,
+      "fe_bin_peringkat_halaman_4": 0.0,
+      "fe_bin_panjang_url_0": 0.0,
+      "fe_bin_panjang_url_1": 0.0,
+      "fe_bin_panjang_url_2": 0.0,
+      "fe_bin_panjang_url_3": 0.0,
+      "fe_bin_panjang_url_4": 0.0,
+      "fe_bin_rasio_digit_url_1": 1.0,
+      "fe_bin_rasio_digit_url_2": 0.0,
+      "fe_bin_rasio_digit_url_3": 0.0,
+      "fe_bin_durasi_registrasi_domain_0": 0.0,
+      "fe_bin_durasi_registrasi_domain_1": 0.0,
+      "fe_bin_durasi_registrasi_domain_2": 0.0,
+      "fe_bin_durasi_registrasi_domain_3": 0.0,
+      "fe_bin_durasi_registrasi_domain_4": 0.0,
+      "fe_bin_kata_terpanjang_mentah_0": 0.0,
+      "fe_bin_kata_terpanjang_mentah_1": 0.0,
+      "fe_bin_kata_terpanjang_mentah_2": 0.0,
+      "fe_bin_kata_terpanjang_mentah_3": 0.0,
+      "fe_bin_kata_terpanjang_mentah_4": 0.0,
+      "fe_x_indeks_google__peringkat_halaman": 0.0,
+      "fe_x_indeks_google__lalu_lintas_web": 0.0,
+      "fe_x_indeks_google__usia_domain": 5.0238805208462765,
+      "fe_x_indeks_google__jumlah_hyperlink": 0.0,
+      "fe_x_indeks_google__domain_di_judul": 0.0,
+      "fe_x_peringkat_halaman__usia_domain": 26.90153913354679,
+      "fe_x_jumlah_hyperlink__rasio_hyperlink_internal": 2.220131518222357,
+      "fe_x_panjang_url__rasio_digit_url": 0.0
+    },
+    "clip_bounds_": {
+      "panjang_url": [
+        2.8903717578961645,
+        5.855912883751699
+      ],
+      "panjang_hostname": [
+        1.791759469228055,
+        4.127134385045092
+      ],
+      "alamat_ip": [
+        0.0,
+        1.0
+      ],
+      "jumlah_titik": [
+        0.0,
+        2.1972245773362196
+      ],
+      "jumlah_tanda_hubung": [
+        0.0,
+        2.5649493574615367
+      ],
+      "jumlah_at": [
+        0.0,
+        1.0986122886681098
+      ],
+      "jumlah_tanda_tanya": [
+        0.0,
+        1.0986122886681098
+      ],
+      "jumlah_dan": [
+        0.0,
+        1.791759469228055
+      ],
+      "jumlah_sama_dengan": [
+        0.0,
+        1.9459101490553132
+      ],
+      "jumlah_garis_bawah": [
+        0.0,
+        2.0660884024173347
+      ],
+      "jumlah_tilde": [
+        0.0,
+        1.0
+      ],
+      "jumlah_persen": [
+        0.0,
+        1.791759469228055
+      ],
+      "jumlah_garis_miring": [
+        0.6931471805599453,
+        2.5649493574615367
+      ],
+      "jumlah_bintang": [
+        0.0,
+        1.0
+      ],
+      "jumlah_titik_dua": [
+        0.0,
+        3.0
+      ],
+      "jumlah_titik_koma": [
+        0.0,
+        1.5871235573025981
+      ],
+      "jumlah_spasi": [
+        0.0,
+        1.0986122886681098
+      ],
+      "jumlah_www": [
+        0.0,
+        1.0986122886681098
+      ],
+      "jumlah_com": [
+        0.0,
+        1.0986122886681098
+      ],
+      "jumlah_garis_miring_ganda": [
+        0.0,
+        1.0
+      ],
+      "http_di_path": [
+        0.0,
+        1.0986122886681098
+      ],
+      "token_https": [
+        0.0,
+        1.0
+      ],
+      "domain_punycode": [
+        0.0,
+        1.0
+      ],
+      "port_nonstandar": [
+        0.0,
+        1.0
+      ],
+      "tld_di_path": [
+        0.0,
+        1.0
+      ],
+      "tld_di_subdomain": [
+        0.0,
+        1.0
+      ],
+      "subdomain_abnormal": [
+        0.0,
+        1.0
+      ],
+      "jumlah_subdomain": [
+        0.0,
+        4.0
+      ],
+      "awalan_akhiran": [
+        0.0,
+        1.0
+      ],
+      "domain_acak": [
+        0.0,
+        1.0
+      ],
+      "layanan_pemendek": [
+        0.0,
+        1.0
+      ],
+      "ekstensi_path": [
+        0.0,
+        1.0
+      ],
+      "jumlah_redirect": [
+        0.0,
+        1.6094379124341003
+      ],
+      "jumlah_redirect_eksternal": [
+        0.0,
+        1.0
+      ],
+      "panjang_kata_mentah": [
+        0.0,
+        3.4965075614664802
+      ],
+      "pengulangan_karakter": [
+        0.0,
+        3.25417446670614
+      ],
+      "kata_terpendek_mentah": [
+        0.0,
+        2.772588722239781
+      ],
+      "kata_terpendek_host": [
+        0.0,
+        3.091042453358316
+      ],
+      "kata_terpendek_path": [
+        0.0,
+        2.995732273553991
+      ],
+      "kata_terpanjang_mentah": [
+        1.3862943611198906,
+        4.74493212836325
+      ],
+      "kata_terpanjang_host": [
+        1.0986122886681098,
+        3.4965075614664802
+      ],
+      "kata_terpanjang_path": [
+        0.0,
+        4.7440587603663715
+      ],
+      "petunjuk_phishing": [
+        0.0,
+        1.791759469228055
+      ],
+      "domain_di_merek": [
+        0.0,
+        1.0
+      ],
+      "merek_di_subdomain": [
+        0.0,
+        1.0
+      ],
+      "merek_di_path": [
+        0.0,
+        1.0
+      ],
+      "tld_mencurigakan": [
+        0.0,
+        1.0
+      ],
+      "laporan_statistik": [
+        0.0,
+        1.3862943611198906
+      ],
+      "jumlah_hyperlink": [
+        0.0,
+        6.852136804896064
+      ],
+      "jumlah_css_eksternal": [
+        0.0,
+        2.5649493574615367
+      ],
+      "formulir_login": [
+        0.0,
+        1.0
+      ],
+      "favicon_eksternal": [
+        0.0,
+        1.0
+      ],
+      "penggunaan_iframe": [
+        0.0,
+        1.0
+      ],
+      "jendela_popup": [
+        0.0,
+        1.0
+      ],
+      "event_onmouseover": [
+        0.0,
+        1.0
+      ],
+      "klik_kanan": [
+        0.0,
+        1.0
+      ],
+      "judul_kosong": [
+        0.0,
+        1.0
+      ],
+      "domain_di_judul": [
+        0.0,
+        1.0
+      ],
+      "domain_dengan_copyright": [
+        0.0,
+        1.0
+      ],
+      "domain_terdaftar_whois": [
+        0.0,
+        1.0
+      ],
+      "durasi_registrasi_domain": [
+        0.0,
+        8.155247177786745
+      ],
+      "usia_domain": [
+        0.0,
+        12212.0
+      ],
+      "lalu_lintas_web": [
+        0.0,
+        16.126160758229144
+      ],
+      "catatan_dns": [
+        0.0,
+        1.0
+      ],
+      "indeks_google": [
+        0.0,
+        1.0
+      ],
+      "peringkat_halaman": [
+        0.0,
+        10.0
+      ],
+      "rasio_digit_url": [
+        0.0,
+        0.35970881153398615
+      ],
+      "rasio_digit_host": [
+        0.0,
+        0.5714771299880301
+      ],
+      "rata_kata_mentah": [
+        1.3156705120513508,
+        3.2110518466644344
+      ],
+      "rata_kata_host": [
+        1.1047338111345342,
+        3.1400304701870567
+      ],
+      "rata_kata_path": [
+        0.0,
+        3.49572056393616
+      ],
+      "rasio_hyperlink_internal": [
+        0.0,
+        1.0
+      ],
+      "rasio_hyperlink_eksternal": [
+        0.0,
+        1.0
+      ],
+      "rasio_redirect_eksternal": [
+        0.0,
+        0.6931471805599453
+      ],
+      "rasio_error_eksternal": [
+        0.0,
+        0.6896161525615075
+      ],
+      "tautan_dalam_tag": [
+        0.0,
+        100.0
+      ],
+      "rasio_media_internal": [
+        0.0,
+        100.0
+      ],
+      "rasio_media_eksternal": [
+        0.0,
+        4.61512051684126
+      ],
+      "anchor_aman": [
+        0.0,
+        100.0
+      ],
+      "fe_host_url_ratio": [
+        0.04562113180316949,
+        0.8571428571428571
+      ],
+      "fe_dot_per_len": [
+        0.0,
+        0.15789473684210525
+      ],
+      "fe_slash_per_len": [
+        0.013802681992337165,
+        0.21052631578947367
+      ],
+      "fe_special_count": [
+        0.0,
+        3.332204510175204
+      ],
+      "fe_special_per_len": [
+        0.0,
+        0.16666666666666666
+      ],
+      "fe_digit_count_url": [
+        0.0,
+        4.492049196591707
+      ],
+      "fe_longest_word_ratio": [
+        0.0705068304187247,
+        0.6549679487179483
+      ],
+      "fe_path_host_word_ratio": [
+        0.0,
+        1.8588805311661287
+      ],
+      "fe_n_link_internal": [
+        0.0,
+        6.770732830515114
+      ],
+      "fe_n_link_external": [
+        0.0,
+        5.470522806738498
+      ],
+      "fe_no_hyperlink": [
+        0.0,
+        1.0
+      ],
+      "fe_css_per_link": [
+        0.0,
+        0.24116205681688804
+      ],
+      "fe_reg_age_ratio": [
+        0.0,
+        4.099052560263964
+      ],
+      "fe_log_traffic_per_age": [
+        0.0,
+        1.270025375025069
+      ],
+      "fe_risk_flag_count": [
+        0.0,
+        10.0
+      ],
+      "fe_safe_flag_count": [
+        0.0,
+        4.0
+      ],
+      "fe_net_flag_score": [
+        -2.8999999999999986,
+        9.0
+      ],
+      "fe_bin_usia_domain_0": [
+        0.0,
+        1.0
+      ],
+      "fe_bin_usia_domain_1": [
+        0.0,
+        1.0
+      ],
+      "fe_bin_usia_domain_2": [
+        0.0,
+        1.0
+      ],
+      "fe_bin_usia_domain_3": [
+        0.0,
+        1.0
+      ],
+      "fe_bin_usia_domain_4": [
+        0.0,
+        1.0
+      ],
+      "fe_bin_lalu_lintas_web_1": [
+        0.0,
+        1.0
+      ],
+      "fe_bin_lalu_lintas_web_2": [
+        0.0,
+        1.0
+      ],
+      "fe_bin_lalu_lintas_web_3": [
+        0.0,
+        1.0
+      ],
+      "fe_bin_lalu_lintas_web_4": [
+        0.0,
+        1.0
+      ],
+      "fe_bin_jumlah_hyperlink_0": [
+        0.0,
+        1.0
+      ],
+      "fe_bin_jumlah_hyperlink_1": [
+        0.0,
+        1.0
+      ],
+      "fe_bin_jumlah_hyperlink_2": [
+        0.0,
+        1.0
+      ],
+      "fe_bin_jumlah_hyperlink_3": [
+        0.0,
+        1.0
+      ],
+      "fe_bin_jumlah_hyperlink_4": [
+        0.0,
+        1.0
+      ],
+      "fe_bin_peringkat_halaman_1": [
+        0.0,
+        1.0
+      ],
+      "fe_bin_peringkat_halaman_2": [
+        0.0,
+        1.0
+      ],
+      "fe_bin_peringkat_halaman_3": [
+        0.0,
+        1.0
+      ],
+      "fe_bin_peringkat_halaman_4": [
+        0.0,
+        1.0
+      ],
+      "fe_bin_panjang_url_0": [
+        0.0,
+        1.0
+      ],
+      "fe_bin_panjang_url_1": [
+        0.0,
+        1.0
+      ],
+      "fe_bin_panjang_url_2": [
+        0.0,
+        1.0
+      ],
+      "fe_bin_panjang_url_3": [
+        0.0,
+        1.0
+      ],
+      "fe_bin_panjang_url_4": [
+        0.0,
+        1.0
+      ],
+      "fe_bin_rasio_digit_url_1": [
+        0.0,
+        1.0
+      ],
+      "fe_bin_rasio_digit_url_2": [
+        0.0,
+        1.0
+      ],
+      "fe_bin_rasio_digit_url_3": [
+        0.0,
+        1.0
+      ],
+      "fe_bin_durasi_registrasi_domain_0": [
+        0.0,
+        1.0
+      ],
+      "fe_bin_durasi_registrasi_domain_1": [
+        0.0,
+        1.0
+      ],
+      "fe_bin_durasi_registrasi_domain_2": [
+        0.0,
+        1.0
+      ],
+      "fe_bin_durasi_registrasi_domain_3": [
+        0.0,
+        1.0
+      ],
+      "fe_bin_durasi_registrasi_domain_4": [
+        0.0,
+        1.0
+      ],
+      "fe_bin_kata_terpanjang_mentah_0": [
+        0.0,
+        1.0
+      ],
+      "fe_bin_kata_terpanjang_mentah_1": [
+        0.0,
+        1.0
+      ],
+      "fe_bin_kata_terpanjang_mentah_2": [
+        0.0,
+        1.0
+      ],
+      "fe_bin_kata_terpanjang_mentah_3": [
+        0.0,
+        1.0
+      ],
+      "fe_bin_kata_terpanjang_mentah_4": [
+        0.0,
+        1.0
+      ],
+      "fe_x_indeks_google__peringkat_halaman": [
+        0.0,
+        2.3978952727983707
+      ],
+      "fe_x_indeks_google__lalu_lintas_web": [
+        0.0,
+        2.8377627965603165
+      ],
+      "fe_x_indeks_google__usia_domain": [
+        0.0,
+        9.239247536623816
+      ],
+      "fe_x_indeks_google__jumlah_hyperlink": [
+        0.0,
+        6.233425496074067
+      ],
+      "fe_x_indeks_google__domain_di_judul": [
+        0.0,
+        1.0
+      ],
+      "fe_x_peringkat_halaman__usia_domain": [
+        0.0,
+        90.33519626348958
+      ],
+      "fe_x_jumlah_hyperlink__rasio_hyperlink_internal": [
+        0.0,
+        6.520320383428339
+      ],
+      "fe_x_panjang_url__rasio_digit_url": [
+        0.0,
+        4.492049196591707
+      ]
+    },
+    "means_": {
+      "panjang_url": 3.933016776479306,
+      "panjang_hostname": 3.010875514268864,
+      "alamat_ip": 0.15035531729210821,
+      "jumlah_titik": 1.1400277631279292,
+      "jumlah_tanda_hubung": 0.3957706560431922,
+      "jumlah_at": 0.01053008504655401,
+      "jumlah_tanda_tanya": 0.0752059268564166,
+      "jumlah_dan": 0.06964540471166941,
+      "jumlah_sama_dengan": 0.13098450021125735,
+      "jumlah_garis_bawah": 0.14033533347163235,
+      "jumlah_tilde": 0.015085400822840045,
+      "jumlah_persen": 0.031363716513819244,
+      "jumlah_garis_miring": 1.596931256876354,
+      "jumlah_bintang": 0.010347836928063833,
+      "jumlah_titik_dua": 1.030046128911607,
+      "jumlah_titik_koma": 0.02297324111349393,
+      "jumlah_spasi": 0.012498173458156266,
+      "jumlah_www": 0.25073498103898556,
+      "jumlah_com": 0.0725318216788081,
+      "jumlah_garis_miring_ganda": 0.014960728088766986,
+      "http_di_path": 0.008245699084655405,
+      "token_https": 0.6056601421269169,
+      "domain_punycode": 0.01047250966213689,
+      "port_nonstandar": 0.011719237002867472,
+      "tld_di_path": 0.07480364044383493,
+      "tld_di_subdomain": 0.05834683954619125,
+      "subdomain_abnormal": 0.03278892906121431,
+      "jumlah_subdomain": 2.239620994888418,
+      "awalan_akhiran": 0.21256701159456426,
+      "domain_acak": 0.0933798778207206,
+      "layanan_pemendek": 0.12990898890412667,
+      "ekstensi_path": 0.011345218800648298,
+      "jumlah_redirect": 0.2720627030488488,
+      "jumlah_redirect_eksternal": 0.012965964343598054,
+      "panjang_kata_mentah": 1.7629896076029539,
+      "pengulangan_karakter": 1.0635184418288293,
+      "kata_terpendek_mentah": 1.2773475120465227,
+      "kata_terpendek_host": 1.619177291036271,
+      "kata_terpendek_path": 0.9317996821307808,
+      "kata_terpanjang_mentah": 2.5784439574795854,
+      "kata_terpanjang_host": 2.346776239170135,
+      "kata_terpanjang_path": 1.7381646788735425,
+      "petunjuk_phishing": 0.15977708191116502,
+      "domain_di_merek": 0.11544695175165191,
+      "merek_di_subdomain": 0.012965964343598054,
+      "merek_di_path": 0.014212691684328637,
+      "tld_mencurigakan": 0.030544819847899266,
+      "laporan_statistik": 0.030847591263622763,
+      "jumlah_hyperlink": 3.293029105988456,
+      "jumlah_css_eksternal": 0.30354754668917794,
+      "formulir_login": 0.06944271287869343,
+      "favicon_eksternal": 0.44632838798154845,
+      "penggunaan_iframe": 0.00847774591696796,
+      "jendela_popup": 0.014836055354693928,
+      "event_onmouseover": 0.01047250966213689,
+      "klik_kanan": 0.012342600673232763,
+      "judul_kosong": 0.13103104351078418,
+      "domain_di_judul": 0.7682333873581848,
+      "domain_dengan_copyright": 0.4352325146490463,
+      "domain_terdaftar_whois": 0.08103727714748785,
+      "durasi_registrasi_domain": 4.961176873345561,
+      "usia_domain": 4851.293791297843,
+      "lalu_lintas_web": 6.765440538909082,
+      "catatan_dns": 0.02867472883680339,
+      "indeks_google": 0.5362174292482235,
+      "peringkat_halaman": 3.1998503927191124,
+      "rasio_digit_url": 0.04643812345957163,
+      "rasio_digit_host": 0.02231412662416044,
+      "rata_kata_mentah": 2.043516931495508,
+      "rata_kata_host": 2.087784362416462,
+      "rata_kata_path": 1.4134470753122197,
+      "rasio_hyperlink_internal": 0.5983595921845222,
+      "rasio_hyperlink_eksternal": 0.2796145466399781,
+      "rasio_redirect_eksternal": 0.12717007084251794,
+      "rasio_error_eksternal": 0.050920233313811826,
+      "tautan_dalam_tag": 51.324411387477625,
+      "rasio_media_internal": 42.303987364599806,
+      "rasio_media_eksternal": 1.387410140555123,
+      "anchor_aman": 36.605710680321494,
+      "fe_host_url_ratio": 0.4428873023080939,
+      "fe_dot_per_len": 0.050322322562888815,
+      "fe_slash_per_len": 0.08525290437898204,
+      "fe_special_count": 1.0921814114027097,
+      "fe_special_per_len": 0.0478203283342827,
+      "fe_digit_count_url": 0.799501499913669,
+      "fe_longest_word_ratio": 0.26652926179135633,
+      "fe_path_host_word_ratio": 0.48218938289626406,
+      "fe_n_link_internal": 2.8318667415199044,
+      "fe_n_link_external": 1.9032293944302694,
+      "fe_no_hyperlink": 0.13078169804263806,
+      "fe_css_per_link": 0.01423953849787087,
+      "fe_reg_age_ratio": 0.17153600185608922,
+      "fe_log_traffic_per_age": 0.4865089317200093,
+      "fe_risk_flag_count": 3.040643311307817,
+      "fe_safe_flag_count": 1.1156962972197981,
+      "fe_net_flag_score": 1.924834808627353,
+      "fe_bin_usia_domain_0": 0.1698042638075053,
+      "fe_bin_usia_domain_1": 0.1698042638075053,
+      "fe_bin_usia_domain_2": 0.16967959107343225,
+      "fe_bin_usia_domain_3": 0.16992893654157837,
+      "fe_bin_usia_domain_4": 0.1698042638075053,
+      "fe_bin_lalu_lintas_web_1": 0.39409051240493703,
+      "fe_bin_lalu_lintas_web_2": 0.2059593566886922,
+      "fe_bin_lalu_lintas_web_3": 0.19985039271911234,
+      "fe_bin_lalu_lintas_web_4": 0.20009973818725846,
+      "fe_bin_jumlah_hyperlink_0": 0.1858870465029298,
+      "fe_bin_jumlah_hyperlink_1": 0.19947637451689315,
+      "fe_bin_jumlah_hyperlink_2": 0.19461413788804388,
+      "fe_bin_jumlah_hyperlink_3": 0.19561151976062835,
+      "fe_bin_jumlah_hyperlink_4": 0.19536217429248223,
+      "fe_bin_peringkat_halaman_1": 0.3310061089639696,
+      "fe_bin_peringkat_halaman_2": 0.21443710260566015,
+      "fe_bin_peringkat_halaman_3": 0.23463408552549558,
+      "fe_bin_peringkat_halaman_4": 0.2199227029048747,
+      "fe_bin_panjang_url_0": 0.1742924822341354,
+      "fe_bin_panjang_url_1": 0.19773095623987033,
+      "fe_bin_panjang_url_2": 0.19648422889913975,
+      "fe_bin_panjang_url_3": 0.19511282882433612,
+      "fe_bin_panjang_url_4": 0.1936167560154594,
+      "fe_bin_rasio_digit_url_1": 0.5806009225782321,
+      "fe_bin_rasio_digit_url_2": 0.1933674105473133,
+      "fe_bin_rasio_digit_url_3": 0.1936167560154594,
+      "fe_bin_durasi_registrasi_domain_0": 0.19798030170801645,
+      "fe_bin_durasi_registrasi_domain_1": 0.19972571998503927,
+      "fe_bin_durasi_registrasi_domain_2": 0.1993517017828201,
+      "fe_bin_durasi_registrasi_domain_3": 0.19985039271911234,
+      "fe_bin_durasi_registrasi_domain_4": 0.19922702904874703,
+      "fe_bin_kata_terpanjang_mentah_0": 0.158459045006857,
+      "fe_bin_kata_terpanjang_mentah_1": 0.17678593691559655,
+      "fe_bin_kata_terpanjang_mentah_2": 0.25121555915721233,
+      "fe_bin_kata_terpanjang_mentah_3": 0.19985039271911234,
+      "fe_bin_kata_terpanjang_mentah_4": 0.2136890662012218,
+      "fe_x_indeks_google__peringkat_halaman": 0.46594947322951386,
+      "fe_x_indeks_google__lalu_lintas_web": 0.5725520624518565,
+      "fe_x_indeks_google__usia_domain": 4.265473055260815,
+      "fe_x_indeks_google__jumlah_hyperlink": 1.3542407294705592,
+      "fe_x_indeks_google__domain_di_judul": 0.46340855254955743,
+      "fe_x_peringkat_halaman__usia_domain": 28.75820431420248,
+      "fe_x_jumlah_hyperlink__rasio_hyperlink_internal": 2.3187814446813606,
+      "fe_x_panjang_url__rasio_digit_url": 0.799501499913669,
+      "jumlah_css_eksternal__missing": 0.11831442463533225,
+      "usia_domain__missing": 0.1509786809624735,
+      "fe_slash_per_len__missing": 0.12030918838050118,
+      "fe_css_per_link__missing": 0.14412168058845531,
+      "fe_reg_age_ratio__missing": 0.15796035407056477,
+      "fe_log_traffic_per_age__missing": 0.1509786809624735,
+      "fe_x_indeks_google__usia_domain__missing": 0.1509786809624735,
+      "fe_x_peringkat_halaman__usia_domain__missing": 0.1509786809624735
+    },
+    "stds_": {
+      "panjang_url": 0.5440262560435765,
+      "panjang_hostname": 0.3903110535171154,
+      "alamat_ip": 0.35741935573510525,
+      "jumlah_titik": 0.4455146024665194,
+      "jumlah_tanda_hubung": 0.6571547528820102,
+      "jumlah_at": 0.10337670142603861,
+      "jumlah_tanda_tanya": 0.2698084416645412,
+      "jumlah_dan": 0.29077023561359544,
+      "jumlah_sama_dengan": 0.3954903652038907,
+      "jumlah_garis_bawah": 0.40482336376459577,
+      "jumlah_tilde": 0.12189270488775898,
+      "jumlah_persen": 0.21114423870131882,
+      "jumlah_garis_miring": 0.3534022490558879,
+      "jumlah_bintang": 0.10119663630266586,
+      "jumlah_titik_dua": 0.9626977949362164,
+      "jumlah_titik_koma": 0.17219207500391673,
+      "jumlah_spasi": 0.113307659761616,
+      "jumlah_www": 0.4480897144644687,
+      "jumlah_com": 0.26531869940177555,
+      "jumlah_garis_miring_ganda": 0.12139565356231236,
+      "http_di_path": 0.09238684496577071,
+      "token_https": 0.4887084349238508,
+      "domain_punycode": 0.101798016697347,
+      "port_nonstandar": 0.1076192198770187,
+      "tld_di_path": 0.2630742401303943,
+      "tld_di_subdomain": 0.23439813536195692,
+      "subdomain_abnormal": 0.1780837308465682,
+      "jumlah_subdomain": 1.1493317739975766,
+      "awalan_akhiran": 0.40912379199494214,
+      "domain_acak": 0.2909640462993803,
+      "layanan_pemendek": 0.3362032770602246,
+      "ekstensi_path": 0.10590800163827901,
+      "jumlah_redirect": 0.4774703453953435,
+      "jumlah_redirect_eksternal": 0.11312757449993613,
+      "panjang_kata_mentah": 0.6469343462672436,
+      "pengulangan_karakter": 0.7553641794554721,
+      "kata_terpendek_mentah": 0.5307653098748755,
+      "kata_terpendek_host": 0.5773444237352425,
+      "kata_terpendek_path": 0.754980180292901,
+      "kata_terpanjang_mentah": 0.5177955294230305,
+      "kata_terpanjang_host": 0.4370961375143619,
+      "kata_terpanjang_path": 1.217243897705216,
+      "petunjuk_phishing": 0.41735038894572823,
+      "domain_di_merek": 0.319560562464932,
+      "merek_di_subdomain": 0.11312757449993614,
+      "merek_di_path": 0.11836676509652048,
+      "tld_mencurigakan": 0.17208089326929543,
+      "laporan_statistik": 0.18606381678973072,
+      "jumlah_hyperlink": 1.7518779341472506,
+      "jumlah_css_eksternal": 0.5874150043737264,
+      "formulir_login": 0.25420547300705537,
+      "favicon_eksternal": 0.4971110118105822,
+      "penggunaan_iframe": 0.091683552184322,
+      "jendela_popup": 0.12089643012184598,
+      "event_onmouseover": 0.10179801669734702,
+      "klik_kanan": 0.11040951445348302,
+      "judul_kosong": 0.33743430345366365,
+      "domain_di_judul": 0.4219607208098332,
+      "domain_dengan_copyright": 0.49578742707062873,
+      "domain_terdaftar_whois": 0.2728923539786505,
+      "durasi_registrasi_domain": 2.1814412405498733,
+      "usia_domain": 2586.075852614483,
+      "lalu_lintas_web": 6.1855386162753145,
+      "catatan_dns": 0.16689064911773574,
+      "indeks_google": 0.49868657272744965,
+      "peringkat_halaman": 2.656042498334203,
+      "rasio_digit_url": 0.07630620460722891,
+      "rasio_digit_host": 0.07595016616423995,
+      "rata_kata_mentah": 0.3198661695784136,
+      "rata_kata_host": 0.3728881251464497,
+      "rata_kata_path": 0.9451155226813817,
+      "rasio_hyperlink_internal": 0.3761207340536158,
+      "rasio_hyperlink_eksternal": 0.320976142215626,
+      "rasio_redirect_eksternal": 0.19032614031974276,
+      "rasio_error_eksternal": 0.1186355537015247,
+      "tautan_dalam_tag": 41.402730753890246,
+      "rasio_media_internal": 45.91157540690352,
+      "rasio_media_eksternal": 1.9472463366904036,
+      "anchor_aman": 38.86056061012564,
+      "fe_host_url_ratio": 0.20744800776380784,
+      "fe_dot_per_len": 0.03279308268682946,
+      "fe_slash_per_len": 0.03740762791753801,
+      "fe_special_count": 0.7914506467438369,
+      "fe_special_per_len": 0.037509678890883975,
+      "fe_digit_count_url": 1.163805302193055,
+      "fe_longest_word_ratio": 0.12046579778736358,
+      "fe_path_host_word_ratio": 0.39454149039607367,
+      "fe_n_link_internal": 1.8257651210805859,
+      "fe_n_link_external": 1.4739089631525786,
+      "fe_no_hyperlink": 0.3371614531640922,
+      "fe_css_per_link": 0.038410679135916566,
+      "fe_reg_age_ratio": 0.4279262269377153,
+      "fe_log_traffic_per_age": 0.37924944480975803,
+      "fe_risk_flag_count": 1.7266348648970131,
+      "fe_safe_flag_count": 0.9302192196232792,
+      "fe_net_flag_score": 2.0922227292760485,
+      "fe_bin_usia_domain_0": 0.37546075134465984,
+      "fe_bin_usia_domain_1": 0.3754607513446598,
+      "fe_bin_usia_domain_2": 0.37535107225980463,
+      "fe_bin_usia_domain_3": 0.375570357013738,
+      "fe_bin_usia_domain_4": 0.3754607513446598,
+      "fe_bin_lalu_lintas_web_1": 0.4886544591399441,
+      "fe_bin_lalu_lintas_web_2": 0.4044009150349097,
+      "fe_bin_lalu_lintas_web_3": 0.3998877508115607,
+      "fe_bin_lalu_lintas_web_4": 0.4000747842149629,
+      "fe_bin_jumlah_hyperlink_0": 0.38901549126653984,
+      "fe_bin_jumlah_hyperlink_1": 0.3996067448460916,
+      "fe_bin_jumlah_hyperlink_2": 0.3959033660151645,
+      "fe_bin_jumlah_hyperlink_3": 0.3966707111667884,
+      "fe_bin_jumlah_hyperlink_4": 0.39647924932863254,
+      "fe_bin_peringkat_halaman_1": 0.4705752488099032,
+      "fe_bin_peringkat_halaman_2": 0.41043127516278505,
+      "fe_bin_peringkat_halaman_3": 0.42376990388076163,
+      "fe_bin_peringkat_halaman_4": 0.41419404589140213,
+      "fe_bin_panjang_url_0": 0.37936079511567744,
+      "fe_bin_panjang_url_1": 0.3982881183067565,
+      "fe_bin_panjang_url_2": 0.3973388688425161,
+      "fe_bin_panjang_url_3": 0.39628753809891804,
+      "fe_bin_panjang_url_4": 0.39513201313676105,
+      "fe_bin_rasio_digit_url_1": 0.4934607292171666,
+      "fe_bin_rasio_digit_url_2": 0.39493854596068495,
+      "fe_bin_rasio_digit_url_3": 0.39513201313676105,
+      "fe_bin_durasi_registrasi_domain_0": 0.3984772287642284,
+      "fe_bin_durasi_registrasi_domain_1": 0.3997941429804806,
+      "fe_bin_durasi_registrasi_domain_2": 0.39951295445719115,
+      "fe_bin_durasi_registrasi_domain_3": 0.3998877508115607,
+      "fe_bin_durasi_registrasi_domain_4": 0.3994191031299789,
+      "fe_bin_kata_terpanjang_mentah_0": 0.3651708861100127,
+      "fe_bin_kata_terpanjang_mentah_1": 0.38148744333787876,
+      "fe_bin_kata_terpanjang_mentah_2": 0.4337122340844693,
+      "fe_bin_kata_terpanjang_mentah_3": 0.3998877508115607,
+      "fe_bin_kata_terpanjang_mentah_4": 0.409909806161394,
+      "fe_x_indeks_google__peringkat_halaman": 0.7422801362383205,
+      "fe_x_indeks_google__lalu_lintas_web": 1.0641802231132376,
+      "fe_x_indeks_google__usia_domain": 3.7360323044467805,
+      "fe_x_indeks_google__jumlah_hyperlink": 1.7807271060998309,
+      "fe_x_indeks_google__domain_di_judul": 0.4986592684122912,
+      "fe_x_peringkat_halaman__usia_domain": 21.985043739768418,
+      "fe_x_jumlah_hyperlink__rasio_hyperlink_internal": 1.7512312516150739,
+      "fe_x_panjang_url__rasio_digit_url": 1.163805302193055,
+      "jumlah_css_eksternal__missing": 0.32298006371685317,
+      "usia_domain__missing": 0.35802809786007744,
+      "fe_slash_per_len__missing": 0.32532274370496483,
+      "fe_css_per_link__missing": 0.35121307175675365,
+      "fe_reg_age_ratio__missing": 0.3647038258813124,
+      "fe_log_traffic_per_age__missing": 0.35802809786007744,
+      "fe_x_indeks_google__usia_domain__missing": 0.35802809786007744,
+      "fe_x_peringkat_halaman__usia_domain__missing": 0.35802809786007744
+    },
+    "pca_": null,
+    "work_columns_": [
+      "panjang_url",
+      "panjang_hostname",
+      "alamat_ip",
+      "jumlah_titik",
+      "jumlah_tanda_hubung",
+      "jumlah_at",
+      "jumlah_tanda_tanya",
+      "jumlah_dan",
+      "jumlah_sama_dengan",
+      "jumlah_garis_bawah",
+      "jumlah_tilde",
+      "jumlah_persen",
+      "jumlah_garis_miring",
+      "jumlah_bintang",
+      "jumlah_titik_dua",
+      "jumlah_koma",
+      "jumlah_titik_koma",
+      "jumlah_dolar",
+      "jumlah_spasi",
+      "jumlah_www",
+      "jumlah_com",
+      "jumlah_garis_miring_ganda",
+      "http_di_path",
+      "token_https",
+      "domain_punycode",
+      "port_nonstandar",
+      "tld_di_path",
+      "tld_di_subdomain",
+      "subdomain_abnormal",
+      "jumlah_subdomain",
+      "awalan_akhiran",
+      "domain_acak",
+      "layanan_pemendek",
+      "ekstensi_path",
+      "jumlah_redirect",
+      "jumlah_redirect_eksternal",
+      "panjang_kata_mentah",
+      "pengulangan_karakter",
+      "kata_terpendek_mentah",
+      "kata_terpendek_host",
+      "kata_terpendek_path",
+      "kata_terpanjang_mentah",
+      "kata_terpanjang_host",
+      "kata_terpanjang_path",
+      "petunjuk_phishing",
+      "domain_di_merek",
+      "merek_di_subdomain",
+      "merek_di_path",
+      "tld_mencurigakan",
+      "laporan_statistik",
+      "jumlah_hyperlink",
+      "jumlah_css_eksternal",
+      "formulir_login",
+      "favicon_eksternal",
+      "penggunaan_iframe",
+      "jendela_popup",
+      "event_onmouseover",
+      "klik_kanan",
+      "judul_kosong",
+      "domain_di_judul",
+      "domain_dengan_copyright",
+      "domain_terdaftar_whois",
+      "durasi_registrasi_domain",
+      "usia_domain",
+      "lalu_lintas_web",
+      "catatan_dns",
+      "indeks_google",
+      "peringkat_halaman",
+      "rasio_digit_url",
+      "rasio_digit_host",
+      "rata_kata_mentah",
+      "rata_kata_host",
+      "rata_kata_path",
+      "rasio_hyperlink_internal",
+      "rasio_hyperlink_eksternal",
+      "rasio_redirect_eksternal",
+      "rasio_error_eksternal",
+      "tautan_dalam_tag",
+      "rasio_media_internal",
+      "rasio_media_eksternal",
+      "anchor_aman",
+      "fe_host_url_ratio",
+      "fe_dot_per_len",
+      "fe_slash_per_len",
+      "fe_special_count",
+      "fe_special_per_len",
+      "fe_digit_count_url",
+      "fe_longest_word_ratio",
+      "fe_path_host_word_ratio",
+      "fe_n_link_internal",
+      "fe_n_link_external",
+      "fe_no_hyperlink",
+      "fe_css_per_link",
+      "fe_reg_age_ratio",
+      "fe_log_traffic_per_age",
+      "fe_risk_flag_count",
+      "fe_safe_flag_count",
+      "fe_net_flag_score",
+      "fe_bin_usia_domain_0",
+      "fe_bin_usia_domain_1",
+      "fe_bin_usia_domain_2",
+      "fe_bin_usia_domain_3",
+      "fe_bin_usia_domain_4",
+      "fe_bin_lalu_lintas_web_0",
+      "fe_bin_lalu_lintas_web_1",
+      "fe_bin_lalu_lintas_web_2",
+      "fe_bin_lalu_lintas_web_3",
+      "fe_bin_lalu_lintas_web_4",
+      "fe_bin_jumlah_hyperlink_0",
+      "fe_bin_jumlah_hyperlink_1",
+      "fe_bin_jumlah_hyperlink_2",
+      "fe_bin_jumlah_hyperlink_3",
+      "fe_bin_jumlah_hyperlink_4",
+      "fe_bin_peringkat_halaman_0",
+      "fe_bin_peringkat_halaman_1",
+      "fe_bin_peringkat_halaman_2",
+      "fe_bin_peringkat_halaman_3",
+      "fe_bin_peringkat_halaman_4",
+      "fe_bin_panjang_url_0",
+      "fe_bin_panjang_url_1",
+      "fe_bin_panjang_url_2",
+      "fe_bin_panjang_url_3",
+      "fe_bin_panjang_url_4",
+      "fe_bin_rasio_digit_url_0",
+      "fe_bin_rasio_digit_url_1",
+      "fe_bin_rasio_digit_url_2",
+      "fe_bin_rasio_digit_url_3",
+      "fe_bin_durasi_registrasi_domain_0",
+      "fe_bin_durasi_registrasi_domain_1",
+      "fe_bin_durasi_registrasi_domain_2",
+      "fe_bin_durasi_registrasi_domain_3",
+      "fe_bin_durasi_registrasi_domain_4",
+      "fe_bin_kata_terpanjang_mentah_0",
+      "fe_bin_kata_terpanjang_mentah_1",
+      "fe_bin_kata_terpanjang_mentah_2",
+      "fe_bin_kata_terpanjang_mentah_3",
+      "fe_bin_kata_terpanjang_mentah_4",
+      "fe_x_indeks_google__peringkat_halaman",
+      "fe_x_indeks_google__lalu_lintas_web",
+      "fe_x_indeks_google__usia_domain",
+      "fe_x_indeks_google__jumlah_hyperlink",
+      "fe_x_indeks_google__domain_di_judul",
+      "fe_x_peringkat_halaman__usia_domain",
+      "fe_x_jumlah_hyperlink__rasio_hyperlink_internal",
+      "fe_x_panjang_url__rasio_digit_url"
+    ],
+    "fe_": {
+      "groups": [
+        "ratio",
+        "flag_count",
+        "binning",
+        "interaction"
+      ],
+      "n_bins": 5,
+      "bin_cols": [
+        "usia_domain",
+        "lalu_lintas_web",
+        "jumlah_hyperlink",
+        "peringkat_halaman",
+        "panjang_url",
+        "rasio_digit_url",
+        "durasi_registrasi_domain",
+        "kata_terpanjang_mentah"
+      ],
+      "interactions": [
+        [
+          "indeks_google",
+          "peringkat_halaman"
+        ],
+        [
+          "indeks_google",
+          "lalu_lintas_web"
+        ],
+        [
+          "indeks_google",
+          "usia_domain"
+        ],
+        [
+          "indeks_google",
+          "jumlah_hyperlink"
+        ],
+        [
+          "indeks_google",
+          "domain_di_judul"
+        ],
+        [
+          "peringkat_halaman",
+          "usia_domain"
+        ],
+        [
+          "jumlah_hyperlink",
+          "rasio_hyperlink_internal"
+        ],
+        [
+          "panjang_url",
+          "rasio_digit_url"
+        ]
+      ],
+      "fitted": true,
+      "params": {
+        "input_columns_": [
+          "panjang_url",
+          "panjang_hostname",
+          "alamat_ip",
+          "jumlah_titik",
+          "jumlah_tanda_hubung",
+          "jumlah_at",
+          "jumlah_tanda_tanya",
+          "jumlah_dan",
+          "jumlah_sama_dengan",
+          "jumlah_garis_bawah",
+          "jumlah_tilde",
+          "jumlah_persen",
+          "jumlah_garis_miring",
+          "jumlah_bintang",
+          "jumlah_titik_dua",
+          "jumlah_koma",
+          "jumlah_titik_koma",
+          "jumlah_dolar",
+          "jumlah_spasi",
+          "jumlah_www",
+          "jumlah_com",
+          "jumlah_garis_miring_ganda",
+          "http_di_path",
+          "token_https",
+          "domain_punycode",
+          "port_nonstandar",
+          "tld_di_path",
+          "tld_di_subdomain",
+          "subdomain_abnormal",
+          "jumlah_subdomain",
+          "awalan_akhiran",
+          "domain_acak",
+          "layanan_pemendek",
+          "ekstensi_path",
+          "jumlah_redirect",
+          "jumlah_redirect_eksternal",
+          "panjang_kata_mentah",
+          "pengulangan_karakter",
+          "kata_terpendek_mentah",
+          "kata_terpendek_host",
+          "kata_terpendek_path",
+          "kata_terpanjang_mentah",
+          "kata_terpanjang_host",
+          "kata_terpanjang_path",
+          "petunjuk_phishing",
+          "domain_di_merek",
+          "merek_di_subdomain",
+          "merek_di_path",
+          "tld_mencurigakan",
+          "laporan_statistik",
+          "jumlah_hyperlink",
+          "jumlah_css_eksternal",
+          "formulir_login",
+          "favicon_eksternal",
+          "penggunaan_iframe",
+          "jendela_popup",
+          "event_onmouseover",
+          "klik_kanan",
+          "judul_kosong",
+          "domain_di_judul",
+          "domain_dengan_copyright",
+          "domain_terdaftar_whois",
+          "durasi_registrasi_domain",
+          "usia_domain",
+          "lalu_lintas_web",
+          "catatan_dns",
+          "indeks_google",
+          "peringkat_halaman",
+          "rasio_digit_url",
+          "rasio_digit_host",
+          "rata_kata_mentah",
+          "rata_kata_host",
+          "rata_kata_path",
+          "rasio_hyperlink_internal",
+          "rasio_hyperlink_eksternal",
+          "rasio_redirect_eksternal",
+          "rasio_error_eksternal",
+          "tautan_dalam_tag",
+          "rasio_media_internal",
+          "rasio_media_eksternal",
+          "anchor_aman"
+        ],
+        "binary_cols_": [
+          "alamat_ip",
+          "jumlah_tilde",
+          "jumlah_bintang",
+          "jumlah_garis_miring_ganda",
+          "token_https",
+          "domain_punycode",
+          "port_nonstandar",
+          "tld_di_path",
+          "tld_di_subdomain",
+          "subdomain_abnormal",
+          "awalan_akhiran",
+          "domain_acak",
+          "layanan_pemendek",
+          "ekstensi_path",
+          "jumlah_redirect_eksternal",
+          "domain_di_merek",
+          "merek_di_subdomain",
+          "merek_di_path",
+          "tld_mencurigakan",
+          "formulir_login",
+          "favicon_eksternal",
+          "penggunaan_iframe",
+          "jendela_popup",
+          "event_onmouseover",
+          "klik_kanan",
+          "judul_kosong",
+          "domain_di_judul",
+          "domain_dengan_copyright",
+          "domain_terdaftar_whois",
+          "catatan_dns",
+          "indeks_google"
+        ],
+        "risk_flags_": [
+          "alamat_ip",
+          "jumlah_tilde",
+          "jumlah_bintang",
+          "jumlah_garis_miring_ganda",
+          "token_https",
+          "domain_punycode",
+          "tld_di_path",
+          "tld_di_subdomain",
+          "subdomain_abnormal",
+          "awalan_akhiran",
+          "domain_acak",
+          "layanan_pemendek",
+          "ekstensi_path",
+          "jumlah_redirect_eksternal",
+          "merek_di_subdomain",
+          "merek_di_path",
+          "tld_mencurigakan",
+          "penggunaan_iframe",
+          "judul_kosong",
+          "domain_di_judul",
+          "domain_terdaftar_whois",
+          "catatan_dns",
+          "indeks_google"
+        ],
+        "safe_flags_": [
+          "port_nonstandar",
+          "domain_di_merek",
+          "formulir_login",
+          "favicon_eksternal",
+          "jendela_popup",
+          "event_onmouseover",
+          "klik_kanan",
+          "domain_dengan_copyright"
+        ],
+        "bin_edges_": {
+          "usia_domain": [
+            1941.6000000000004,
+            4000.6000000000004,
+            5749.0,
+            7410.4000000000015
+          ],
+          "lalu_lintas_web": [
+            0.0,
+            2.0,
+            19931.000000000062,
+            767913.0
+          ],
+          "jumlah_hyperlink": [
+            5.0,
+            22.0,
+            52.0,
+            125.0
+          ],
+          "peringkat_halaman": [
+            0.0,
+            2.0,
+            4.0,
+            6.0
+          ],
+          "panjang_url": [
+            30.0,
+            41.0,
+            55.0,
+            78.0
+          ],
+          "rasio_digit_url": [
+            0.0,
+            0.02145349470283768,
+            0.1041579871151656
+          ],
+          "durasi_registrasi_domain": [
+            52.0,
+            192.0,
+            310.0,
+            650.2000000000007
+          ],
+          "kata_terpanjang_mentah": [
+            8.0,
+            10.0,
+            13.0,
+            17.0
+          ]
+        }
+      }
+    },
+    "selected_cols_": null
+  }
+}

@@ -43,6 +43,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from .feature_engineering import PhishingFeatureBuilder, univariate_auc_scores
+
 ID_COL = "id"
 TARGET_COL = "target"
 
@@ -151,12 +153,24 @@ class PhishingPreprocessor:
         Standardisasi z-score memakai mean/std data latih.
     pca_components : int, float, atau None
         int = jumlah komponen; float (0,1) = proporsi variansi yang dipertahankan.
+    feature_groups : list of str atau None
+        Fitur turunan dari ``feature_engineering.PhishingFeatureBuilder``
+        (``"ratio"``, ``"flag_count"``, ``"missing"``, ``"binning"``,
+        ``"interaction"``). None (default) = tidak ada fitur baru, hasil sama
+        persis dengan versi sebelumnya. ``"flag_count"`` butuh ``y`` saat fit.
+    fe_params : dict atau None
+        Argumen tambahan untuk ``PhishingFeatureBuilder`` (n_bins, bin_cols, ...).
+    select_top_k : int atau None
+        Seleksi fitur univariat: simpan k kolom dengan |AUC - 0,5| terbesar di
+        data latih (dihitung setelah scaling, sebelum PCA). Butuh ``y``.
+        None (default) = semua kolom dipakai.
     """
 
     def __init__(self, mode="scaled", missing_indicator_min_rate=0.10,
                  quasi_constant_threshold=0.999, log_transform=True,
                  skew_threshold=1.0, clip_quantiles=(0.005, 0.995),
-                 scale=True, pca_components=None):
+                 scale=True, pca_components=None, feature_groups=None,
+                 fe_params=None, select_top_k=None):
         if mode not in ("scaled", "tree"):
             raise ValueError("mode harus 'scaled' atau 'tree'")
         self.mode = mode
@@ -167,6 +181,9 @@ class PhishingPreprocessor:
         self.clip_quantiles = tuple(clip_quantiles) if clip_quantiles else None
         self.scale = scale
         self.pca_components = pca_components
+        self.feature_groups = list(feature_groups) if feature_groups else None
+        self.fe_params = dict(fe_params) if fe_params else None
+        self.select_top_k = select_top_k
         self.fitted_ = False
 
     # ------------------------------------------------------------------ fit
@@ -176,6 +193,12 @@ class PhishingPreprocessor:
         self.input_columns_ = list(Xc.columns)
         self.medians_, self.clip_bounds_, self.means_, self.stds_ = {}, {}, {}, {}
         self.pca_ = None
+        self.selected_cols_ = None
+        self.fe_ = None
+        if self.feature_groups:
+            self.fe_ = PhishingFeatureBuilder(self.feature_groups, **(self.fe_params or {}))
+            Xc = self.fe_.fit_transform(Xc, y)
+        self.work_columns_ = list(Xc.columns)
 
         if self.mode == "tree":
             # Hanya cleaning; NaN dipertahankan untuk ditangani DTL.
@@ -239,6 +262,15 @@ class PhishingPreprocessor:
         else:
             self.means_, self.stds_ = {}, {}
 
+        # 6b) Seleksi fitur univariat (opsional, skor dari data latih)
+        if self.select_top_k is not None:
+            if y is None:
+                raise ValueError("select_top_k butuh y saat fit.")
+            scores = univariate_auc_scores(Z, y)
+            keep = sorted(scores, key=lambda c: -scores[c])[:int(self.select_top_k)]
+            self.selected_cols_ = [c for c in Z.columns if c in keep]
+            Z = Z[self.selected_cols_]
+
         # 7) PCA (opsional, via SVD NumPy)
         self.pca_ = None
         if self.pca_components is not None:
@@ -267,11 +299,14 @@ class PhishingPreprocessor:
         if missing:
             raise ValueError(f"Kolom tidak ditemukan: {missing}")
         Xc = Xc[self.input_columns_]
+        if self.fe_ is not None:
+            Xc = self.fe_.transform(Xc)
 
         if self.mode == "tree":
             out = Xc
         else:
-            base_cols = [c for c in self.input_columns_ if c not in self.dropped_cols_]
+            work_cols = getattr(self, "work_columns_", None) or self.input_columns_
+            base_cols = [c for c in work_cols if c not in self.dropped_cols_]
             Z = self._apply_log(Xc[base_cols])
             Z = Z.fillna(self.medians_)
             Z = self._apply_clip(Z)
@@ -279,6 +314,8 @@ class PhishingPreprocessor:
             Z = Z[self.feature_names_]
             if self.scale:
                 Z = self._apply_scale(Z)
+            if self.selected_cols_ is not None:
+                Z = Z[self.selected_cols_]
             if self.pca_ is not None:
                 comps = np.asarray(self.pca_["components"])
                 P = (Z.to_numpy() - np.asarray(self.pca_["mean"])) @ comps.T
@@ -293,6 +330,8 @@ class PhishingPreprocessor:
     def get_feature_names(self):
         if self.pca_ is not None:
             return [f"PC{i + 1}" for i in range(len(self.pca_["components"]))]
+        if self.selected_cols_ is not None:
+            return list(self.selected_cols_)
         return list(self.feature_names_)
 
     # ------------------------------------------------------------- helpers
@@ -310,9 +349,11 @@ class PhishingPreprocessor:
         return Z
 
     def _add_indicators(self, Z, Xc):
-        for c in self.indicator_cols_:
-            Z[f"{c}__missing"] = Xc[c].isna().astype(float).to_numpy()
-        return Z
+        if not self.indicator_cols_:
+            return Z
+        ind = pd.DataFrame({f"{c}__missing": Xc[c].isna().astype(float).to_numpy()
+                            for c in self.indicator_cols_}, index=Z.index)
+        return pd.concat([Z, ind], axis=1)
 
     def _apply_scale(self, Z):
         Z = Z.copy()
@@ -323,24 +364,30 @@ class PhishingPreprocessor:
     # ------------------------------------------------------------ save/load
     _CONFIG_KEYS = ("mode", "missing_indicator_min_rate", "quasi_constant_threshold",
                     "log_transform", "skew_threshold", "clip_quantiles", "scale",
-                    "pca_components")
+                    "pca_components", "feature_groups", "fe_params", "select_top_k")
     _FITTED_KEYS = ("input_columns_", "indicator_cols_", "dropped_cols_", "log_cols_",
                     "feature_names_", "medians_", "clip_bounds_", "means_", "stds_",
-                    "pca_")
+                    "pca_", "work_columns_")
 
     def to_dict(self):
         d = {"config": {k: getattr(self, k) for k in self._CONFIG_KEYS},
              "fitted": self.fitted_}
         if self.fitted_:
             d["params"] = {k: getattr(self, k, None) for k in self._FITTED_KEYS}
+            fe = getattr(self, "fe_", None)
+            d["params"]["fe_"] = fe.to_dict() if fe is not None else None
+            d["params"]["selected_cols_"] = getattr(self, "selected_cols_", None)
         return d
 
     @classmethod
     def from_dict(cls, d):
         obj = cls(**d["config"])
+        obj.fe_, obj.selected_cols_ = None, None
         if d.get("fitted"):
             for k, v in d["params"].items():
-                if k == "clip_bounds_" and v:
+                if k == "fe_":
+                    v = PhishingFeatureBuilder.from_dict(v) if v else None
+                elif k == "clip_bounds_" and v:
                     v = {c: tuple(b) for c, b in v.items()}
                 setattr(obj, k, v)
             obj.fitted_ = True
@@ -365,6 +412,10 @@ class PhishingPreprocessor:
         lines = [f"mode                : {self.mode}",
                  f"fitur input         : {len(self.input_columns_)}",
                  f"fitur output        : {len(self.get_feature_names())}"]
+        if self.fe_ is not None:
+            lines.append(f"fitur turunan       : {self.feature_groups}")
+        if self.selected_cols_ is not None:
+            lines.append(f"seleksi top-k       : {len(self.selected_cols_)} kolom")
         if self.mode == "scaled":
             lines += [f"missing indicator   : {self.indicator_cols_}",
                       f"dibuang (konstan)   : {self.dropped_cols_}",

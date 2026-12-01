@@ -59,3 +59,35 @@ Untuk submisi Kaggle: `fit` ulang di seluruh `train.csv`, lalu `transform` `test
 | Shift | Adversarial validation AUC 0,48 | Train dan test tidak bisa dibedakan |
 
 Leakage dicek otomatis di notebook: statistik sama dengan perhitungan manual di X_train, `transform` tidak mengubah state, hasil per baris tidak bergantung batch, id train/val terpisah, dan hasil `save`/`load` identik.
+
+## Feature engineering Kaggle 1
+
+`src/FE_Kaggle1_Orang5.ipynb` (sudah dijalankan) dan modul `src/preprocessing/feature_engineering.py`. Fitur turunan dinyalakan lewat parameter baru `PhishingPreprocessor`; default mati, jadi hasil lama identik (dicek di notebook).
+
+```python
+prep = PhishingPreprocessor(mode="scaled",
+                            feature_groups=["ratio", "flag_count", "binning", "interaction"])
+prep.fit(X_train, y_train)          # y wajib (arah flag dihitung dari train)
+# opsional khusus KNN: select_top_k=100
+```
+
+Protokol: repeated stratified 5-fold × 3, seed 42, hanya train; semua statistik (bin, arah flag, median, scaling, skor seleksi) di-fit di fold latih. "Naik konsisten" = rata-rata naik dan naik di ≥ 13/15 fold. Baseline AUC CV: KNN 0,9745, LogReg 0,9822.
+
+| Fitur | ΔAUC KNN | ΔAUC LogReg | Kesimpulan |
+|---|---|---|---|
+| `binning` (one-hot 5 bin kuantil, 8 fitur kontinu) | +0,0067 (15/15) | +0,0020 (15/15) | naik konsisten |
+| `interaction` (indeks Google × PageRank/trafik/umur, dll.) | +0,0028 (14/15) | +0,0008 (14/15) | naik konsisten |
+| `ratio` (14 rasio URL/hyperlink/domain) | −0,0004 (6/15) | +0,0017 (15/15) | LogReg saja |
+| `flag_count` (jumlah flag biner searah phishing/legit) | +0,0006 (13/15) | −0,0000 (4/15) | KNN saja |
+| `missing` (jumlah missing per baris) | −0,0004 | −0,0000 | netral, tidak dipakai |
+| seleksi top-45 tanpa fitur baru | +0,0094 | −0,0030 (0/15) | KNN saja |
+| **rekomendasi** ratio+flag_count+binning+interaction | **+0,0088 (15/15)** | **+0,0036 (15/15)** | naik konsisten, 148 fitur |
+| rekomendasi + top-100 | +0,0101 (15/15) | +0,0016 (14/15) | opsi khusus KNN |
+
+Kenaikan stabil di KNN k = 15/25/50 dan LogReg C = 1/0,1. Hold-out 80/20: KNN 0,9731 → 0,9846, LogReg 0,9805 → 0,9852. Decision Tree sklearn turun sedikit dengan fitur baru, jadi untuk DTL tetap pakai mode tree tanpa fitur turunan. HistGradientBoosting (probe, bukan model final) tetap ≈ 0,992: fitur baru tidak menambah informasi, hanya membuat pola non-linear lebih mudah dipakai model linear dan berbasis jarak.
+
+Hasil: `output/fe_kaggle1_summary.csv`, `output/figures/clf_fe_delta_auc.png`, `output/preprocessing/prep_scaled_fe_full.json` (fit di seluruh train) dan `prep_scaled_fe_trainsplit.json` (fit di 80% split).
+
+Dasar salindia: Attribute Construction (`ratio`, `flag_count`, `interaction`), Data Smoothing (Binning) / Discretization + one-hot Encoding (`binning`), Feature Selection berbasis Filter (`select_top_k`). Sumber eksternal dikomentari di kepala `feature_engineering.py`.
+
+Uji: `python -m unittest tests/test_feature_engineering.py` (data sintetis, tidak butuh `data/`). Dicek juga di data asli: dengan `feature_groups=None`, hasil `transform` mode `scaled` dan `tree` identik bit per bit dengan versi `prep_klasifikasi.py` sebelumnya, dan file JSON lama tetap bisa di-`load`.

@@ -13,10 +13,15 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src", "models"
 from knn import KNN
 
 
+def matriks_jarak(model, X):
+    """jarak tiap baris X ke semua data latih, disusun jadi satu matriks"""
+    return np.array([model._jarak_satu(x) for x in X])
+
+
 def data_kanker():
     X, y = load_breast_cancer(return_X_y=True)
     Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.3, random_state=42, stratify=y)
-    sc = StandardScaler().fit(Xtr)    
+    sc = StandardScaler().fit(Xtr)       
     return sc.transform(Xtr), sc.transform(Xte), ytr, yte
 
 
@@ -34,10 +39,13 @@ class TestKNNvsSklearn(unittest.TestCase):
                                                atol=1e-9, err_msg=nama)
 
     def test_prediksi_di_data_latih_sendiri(self):
-
+        # jarak yg 0 (titik nya sama persis) prosesnya sama kyk sklearn
         Xtr, _, ytr, _ = data_kanker()
         punya = KNN(k=5, weights="distance").fit(Xtr, ytr)
         sk = KNeighborsClassifier(n_neighbors=5, weights="distance").fit(Xtr, ytr)
+
+        # sklearn menghitung jarak titik yang sama jadi ~1e-7 (pembulatan),
+        # jadi probabilitasnya beda sekitar 1e-7 dari punya kita yang membulatkannya ke 0
 
         np.testing.assert_allclose(punya.predict_proba(Xtr), sk.predict_proba(Xtr), atol=1e-6)
         np.testing.assert_array_equal(punya.predict(Xtr), sk.predict(Xtr))
@@ -52,13 +60,6 @@ class TestKNNvsSklearn(unittest.TestCase):
 
 
 class TestKNNLain(unittest.TestCase):
-    def test_batch_tidak_mengubah_hasil(self):
-        Xtr, Xte, ytr, _ = data_kanker()
-        dasar = KNN(k=5, weights="distance", batch_size=1000).fit(Xtr, ytr).predict_proba(Xte)
-        for bs in (1, 7, None):
-            hasil = KNN(k=5, weights="distance", batch_size=bs).fit(Xtr, ytr).predict_proba(Xte)
-            np.testing.assert_allclose(hasil, dasar)
-
     def test_proba_valid(self):
         Xtr, Xte, ytr, _ = data_kanker()
         p = KNN(k=9, weights="distance").fit(Xtr, ytr).predict_proba(Xte)
@@ -70,7 +71,7 @@ class TestKNNLain(unittest.TestCase):
         Xtr, Xte, ytr, _ = data_kanker()
         model = KNN(k=11, metric="manhattan", weights="distance").fit(Xtr, ytr)
         with tempfile.TemporaryDirectory() as d:
-            model.save(os.path.join(d, "knn"))    
+            model.save(os.path.join(d, "knn"))       
             lagi = KNN.load(os.path.join(d, "knn"))
             self.assertEqual((lagi.k, lagi.metric, lagi.weights), (11, "manhattan", "distance"))
             np.testing.assert_array_equal(lagi.predict_proba(Xte), model.predict_proba(Xte))
@@ -134,7 +135,7 @@ class TestKNNNilaiKosong(unittest.TestCase):
         from sklearn.metrics.pairwise import nan_euclidean_distances
         Xtr, Xte, ytr, _ = self._data_bolong()
         model = KNN(missing="partial").fit(Xtr, ytr)
-        np.testing.assert_allclose(model._distances(Xte), nan_euclidean_distances(Xte, Xtr), atol=1e-8)
+        np.testing.assert_allclose(matriks_jarak(model, Xte), nan_euclidean_distances(Xte, Xtr), atol=1e-8)
 
     def test_jarak_manhattan_parsial_sama_dengan_hitungan_manual(self):
         Xtr, Xte, ytr, _ = self._data_bolong()
@@ -146,7 +147,7 @@ class TestKNNNilaiKosong(unittest.TestCase):
             for j in range(len(Xtr)):
                 ok = ~np.isnan(Xte[i]) & ~np.isnan(Xtr[j])
                 manual[i, j] = np.abs(Xte[i][ok] - Xtr[j][ok]).sum() * D / ok.sum()
-        np.testing.assert_allclose(model._distances(Xte), manual, atol=1e-9)
+        np.testing.assert_allclose(matriks_jarak(model, Xte), manual, atol=1e-9)
 
     def test_tanpa_nan_hasilnya_sama_dengan_mode_biasa(self):
         Xtr, Xte, ytr, _ = data_kanker()

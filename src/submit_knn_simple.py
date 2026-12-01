@@ -9,28 +9,28 @@ import pandas as pd
 
 from models.knn import KNN
 
+
 K = 21
 METRIC = "manhattan"
 WEIGHTS = "distance"
 
 
 def roc_auc(y, skor):
-    """ROC AUC lewat rank (Mann-Whitney), kalo tie diberi rank rata-rata"""
+    """
+    ROC AUC = peluang sebuah data positif mendapat skor lebih tinggi daripada
+    sebuah data negatif. Kalau skornya sama (seri), dihitung setengah.
+    """
     y = np.asarray(y)
     skor = np.asarray(skor, dtype=float)
-    urut = np.argsort(skor, kind="mergesort")
-    s = skor[urut]
-    nilai, awal, jumlah = np.unique(s, return_index=True, return_counts=True)
-    rank_rata = awal + (jumlah + 1) / 2.0            
-    rank = np.empty(len(s))
-    rank[urut] = np.repeat(rank_rata, jumlah)
-    n1 = int((y == 1).sum())
-    n0 = len(y) - n1
-    return (rank[y == 1].sum() - n1 * (n1 + 1) / 2.0) / (n1 * n0)
+    positif = skor[y == 1]
+    negatif = skor[y == 0]
+    lebih_tinggi = (positif[:, None] > negatif[None, :]).mean()
+    seri = (positif[:, None] == negatif[None, :]).mean()
+    return lebih_tinggi + 0.5 * seri
 
 
 def stratified_folds(y, n_splits, seed):
-    """indeks validasi per fold"""
+    """indeks validasi per fold, proporsi kelas dijaga"""
     rng = np.random.default_rng(seed)
     fold = np.empty(len(y), dtype=int)
     for kelas in np.unique(y):
@@ -41,13 +41,12 @@ def stratified_folds(y, n_splits, seed):
 
 
 def signed_log(x):
-    """log1p yang tetap bisa dipakai untuk nilai -1 (penanda 'tidak diketahui')"""
+    """log1p yang tetap bisa dipakai untuk nilai -1 (penanda 'tidak diketahui'), tanda dipertahankan"""
     return np.sign(x) * np.log1p(np.abs(x))
 
 
 class SimplePrep:
     def fit(self, X):
-
         self.log_cols = np.zeros(X.shape[1], dtype=bool)
         for j in range(X.shape[1]):
             v = X[:, j][~np.isnan(X[:, j])]
@@ -66,7 +65,6 @@ class SimplePrep:
         return Z
 
     def transform(self, X):
-   
         return (self._log(X) - self.mu) / self.sd
 
     def save(self, path):
@@ -83,9 +81,15 @@ class SimplePrep:
 def buat_model():
     return KNN(k=K, metric=METRIC, weights=WEIGHTS, missing="partial")
 
-#  validasi 
+
+# validasi 
 
 def cross_validate(X, y, n_splits=5, seed=42):
+    """
+    Mengembalikan rata-rata AUC, simpangan baku, dan prediksi tiap baris latih.
+    Tiap baris diprediksi oleh model yang TIDAK pernah melihat baris itu
+    (out-of-fold), jadi aman dipakai untuk tabel metrik dan kurva ROC.
+    """
     folds = stratified_folds(y, n_splits, seed)
     hasil = []
     oof = np.zeros(len(y))
@@ -102,7 +106,8 @@ def cross_validate(X, y, n_splits=5, seed=42):
         print(f"  fold {f + 1}: AUC = {auc:.4f}")
     return float(np.mean(hasil)), float(np.std(hasil)), oof, nomor_fold
 
-# main 
+
+#  main 
 
 def main():
     ap = argparse.ArgumentParser()
@@ -117,7 +122,7 @@ def main():
     test = pd.read_csv(args.test)
     fitur = [c for c in train.columns if c not in ("id", "target")]
     if list(test.columns) != ["id"] + fitur:
-        raise SystemExit("kolom test.csv tidak sama dengan train.csv (id dan target ga sama)")
+        raise SystemExit("kolom test.csv tidak sama dengan train.csv (di luar id dan target)")
 
     X, y = train[fitur].to_numpy(float), train["target"].to_numpy(int)
     X_test = test[fitur].to_numpy(float)
@@ -130,15 +135,18 @@ def main():
         m, s, oof, nomor_fold = cross_validate(X, y)
         print(f"  rata-rata AUC = {m:.4f} +- {s:.4f}  ({time.time() - t:.0f} detik)")
 
+
         os.makedirs(os.path.join(args.out_dir, "predictions"), exist_ok=True)
         path_val = os.path.join(args.out_dir, "predictions", "val_knn_oof.csv")
         val = pd.DataFrame({"id": train["id"], "fold": nomor_fold, "target_asli": y, "proba_knn": oof})
         val.to_csv(path_val, index=False, float_format="%.6f")
         print(f"prediksi validasi ditulis: {path_val}")
 
+
     prep = SimplePrep().fit(X)
     model = buat_model().fit(prep.transform(X), y)
-    proba = model.predict_proba(prep.transform(X_test))[:, 1]    
+    proba = model.predict_proba(prep.transform(X_test))[:, 1]   
+
 
     assert len(proba) == len(test) and np.isfinite(proba).all()
     assert (proba >= 0).all() and (proba <= 1).all()
@@ -153,7 +161,8 @@ def main():
     os.makedirs(os.path.join(args.out_dir, "models"), exist_ok=True)
     tgl = datetime.date.today().strftime("%Y%m%d")
     path = os.path.join(args.out_dir, "submissions", f"submission_clf_knn_{tgl}.csv")
-    sub.to_csv(path, index=False, float_format="%.6f")   
+    sub.to_csv(path, index=False, float_format="%.6f")  
+
 
     model.save(os.path.join(args.out_dir, "models", "knn_phishing"))
     prep.save(os.path.join(args.out_dir, "models", "prep_phishing.npz"))

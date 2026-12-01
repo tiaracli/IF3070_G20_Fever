@@ -61,8 +61,9 @@ def align_predictions(frame, holdout, prediction_col, score_col):
 
 def main():
     parser = ArgumentParser(description=__doc__)
-    for option in ("train-csv", "cart-csv", "knn-csv", "naive-bayes-csv", "output-dir"):
+    for option in ("train-csv", "cart-csv", "knn-csv", "output-dir"):
         parser.add_argument(f"--{option}", required=True, type=Path)
+    parser.add_argument("--naive-bayes-csv", type=Path)
     args = parser.parse_args()
 
     try:
@@ -86,6 +87,8 @@ def main():
         ("KNN", args.knn_csv, "prediction", "phishing_score"),
         ("Naive Bayes", args.naive_bayes_csv, "prediction", "phishing_score"),
     ):
+        if path is None:
+            continue
         try:
             predictions, scores = align_predictions(
                 read_csv(path), holdout, prediction_col, score_col

@@ -4,7 +4,11 @@ Pipeline (semua statistik di-fit di data latih saja):
     clean()                         sentinel -1 WHOIS -> NaN, clip rentang valid  (preprocessing/prep_klasifikasi.py)
     PhishingFeatureBuilder(groups)  fitur turunan rekomendasi                      (preprocessing/feature_engineering.py)
     SimplePrep                      log untuk kolom miring + z-score, NaN dibiarkan (submit_knn_simple.py, PR #3)
-    KNN(k=21, manhattan, distance, missing="partial")                              (models/knn.py, PR #3)
+    KNN(k, manhattan, distance^p, missing="partial")                               (models/knn.py, PR #3 + parameter p)
+
+Tuning skor (Orang5_final/tuning_skor): default sekarang k=51, p=8 (bobot 1/jarak^8).
+Dipilih lewat CV berstrata 5-fold x 3 seed (42, 43, 44), lihat cv_kandidat.csv.
+Argumen --k 21 --p 1 mengembalikan konfigurasi submisi lama (skor publik 0,98733).
 
 Dijalankan dari folder src/:
     python submit_kaggle1_knn_fe.py --train ../data/train.csv --test ../data/test.csv \
@@ -32,7 +36,7 @@ from submit_knn_simple import SimplePrep, stratified_folds
 
 # Fitur turunan rekomendasi (FE_Kaggle1_Orang5.ipynb). "missing" tidak dipakai karena netral.
 REC_GROUPS = ["ratio", "flag_count", "binning", "interaction"]
-KNN_PARAMS = dict(k=21, metric="manhattan", weights="distance", missing="partial")
+KNN_PARAMS = dict(k=51, metric="manhattan", weights="distance", missing="partial", p=8.0)
 FLOAT_FORMAT = "%.6f"
 
 
@@ -81,12 +85,12 @@ class KNNFeaturePipeline:
         return obj
 
 
-def cross_validate(X, y, groups, n_splits, seed):
+def cross_validate(X, y, groups, n_splits, seed, knn_params):
     """CV berstrata; semua langkah di-fit ulang di fold latih."""
     aucs = []
     for f, va in enumerate(stratified_folds(y, n_splits, seed)):
         tr = np.setdiff1d(np.arange(len(y)), va)
-        pipe = KNNFeaturePipeline(groups).fit(X.iloc[tr], y[tr])
+        pipe = KNNFeaturePipeline(groups, **knn_params).fit(X.iloc[tr], y[tr])
         aucs.append(binary_auc(y[va], pipe.predict_proba(X.iloc[va])))
         print(f"  fold {f + 1}: AUC = {aucs[-1]:.4f}", flush=True)
     return aucs
@@ -109,7 +113,10 @@ def main():
     ap.add_argument("--seed", type=int, default=42, help="seed pembagian fold CV")
     ap.add_argument("--folds", type=int, default=5)
     ap.add_argument("--no-cv", action="store_true", help="lewati validasi silang")
+    ap.add_argument("--k", type=int, default=KNN_PARAMS["k"], help="jumlah tetangga")
+    ap.add_argument("--p", type=float, default=KNN_PARAMS["p"], help="pangkat bobot jarak (1/jarak^p)")
     args = ap.parse_args()
+    knn_params = dict(KNN_PARAMS, k=args.k, p=args.p)
     groups = [g for g in args.groups.split(",") if g]
 
     train = pd.read_csv(args.train, dtype={ID_COL: str})
@@ -119,18 +126,18 @@ def main():
     if list(X_test.columns) != list(X.columns):
         raise SystemExit("kolom test.csv tidak sama dengan train.csv")
     print(f"train {X.shape}, test {X_test.shape}, seed={args.seed}")
-    print(f"fitur turunan: {groups or 'tidak ada'}; KNN: {KNN_PARAMS}")
+    print(f"fitur turunan: {groups or 'tidak ada'}; KNN: {knn_params}")
 
     cv = None
     if not args.no_cv:
         t = time.time()
         print(f"validasi silang {args.folds}-fold berstrata:")
-        aucs = cross_validate(X, y, groups, args.folds, args.seed)
+        aucs = cross_validate(X, y, groups, args.folds, args.seed, knn_params)
         cv = {"mean": float(np.mean(aucs)), "std": float(np.std(aucs)), "folds": [float(a) for a in aucs]}
         print(f"  rata-rata AUC = {cv['mean']:.4f} +- {cv['std']:.4f} ({time.time() - t:.0f} detik)")
 
     # Model final: fit di seluruh train.csv, prediksi test.csv
-    pipe = KNNFeaturePipeline(groups).fit(X, y)
+    pipe = KNNFeaturePipeline(groups, **knn_params).fit(X, y)
     proba = pipe.predict_proba(X_test)
     assert len(proba) == len(test) and np.isfinite(proba).all()
     assert ((proba >= 0) & (proba <= 1)).all() and test[ID_COL].is_unique
@@ -154,7 +161,7 @@ def main():
 
     md5 = md5sum(path)
     meta = {"file": os.path.basename(path), "md5": md5, "rows": len(sub), "seed": args.seed,
-            "groups": groups, "knn": KNN_PARAMS, "cv_auc": cv,
+            "groups": groups, "knn": knn_params, "cv_auc": cv,
             "train_md5": md5sum(args.train), "test_md5": md5sum(args.test),
             "python": platform.python_version(), "numpy": np.__version__, "pandas": pd.__version__}
     with open(os.path.join(sub_dir, f"{args.name}.json"), "w") as f:

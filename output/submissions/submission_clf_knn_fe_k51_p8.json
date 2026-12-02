@@ -1,0 +1,35 @@
+{
+  "file": "submission_clf_knn_fe_k51_p8.csv",
+  "md5": "2a071898bb4fc36914febd1eca269979",
+  "rows": 3409,
+  "seed": 42,
+  "groups": [
+    "ratio",
+    "flag_count",
+    "binning",
+    "interaction"
+  ],
+  "knn": {
+    "k": 51,
+    "metric": "manhattan",
+    "weights": "distance",
+    "missing": "partial",
+    "p": 8.0
+  },
+  "cv_auc": {
+    "mean": 0.9906520370632915,
+    "std": 0.0005922434728607589,
+    "folds": [
+      0.9905511542033,
+      0.9913865657133452,
+      0.9912110635188396,
+      0.9903559573690716,
+      0.9897554445119009
+    ]
+  },
+  "train_md5": "672d0377f678f39684cbdcd9fb59c364",
+  "test_md5": "9ed0f2e0ed996717f4160b50ed793358",
+  "python": "3.13.18",
+  "numpy": "2.5.3",
+  "pandas": "3.0.5"
+}

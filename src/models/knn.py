@@ -1,12 +1,28 @@
 # Penjelasan nilai kosong (NaN):
 # missing="error" : NaN ditolak, harus diisi dulu di preprocessing
 # missing="partial" : jarak nya hanya dihitung dari fitur yang terisi di kedua data,lalu dikali (jumlah fitur / jumlah fitur yang dipakai)
+#
+# Parameter p (pangkat bobot jarak), hanya dipakai kalau weights="distance":
+#   bobot tetangga = 1 / jarak^p. p=1 sama persis dengan versi sebelumnya.
+#   p > 1 membuat tetangga yang paling dekat jauh lebih berpengaruh daripada
+#   tetangga ke-k, sehingga k boleh besar tanpa "mencairkan" skor probabilitas.
+#   Sumber eksternal (dicantumkan di referensi laporan):
+#   - S. A. Dudani, "The Distance-Weighted k-Nearest-Neighbor Rule," IEEE Trans.
+#     Systems, Man, and Cybernetics, SMC-6(4), 325-327, 1976.
+#   - D. Shepard, "A two-dimensional interpolation function for irregularly-spaced
+#     data," Proc. ACM National Conference, 517-524, 1968 (inverse distance
+#     weighting dengan pangkat p).
+#   - P. Cunningham dan S. J. Delany, "k-Nearest Neighbour Classifiers, 2nd ed.,"
+#     arXiv:2004.04523, 2020 (bagian distance-weighted kNN).
+#   Untuk p != 1 bobot dihitung sebagai (jarak_min / jarak)^p. Hasilnya identik
+#   dengan 1/jarak^p setelah dinormalisasi (dibagi total bobot), tetapi tidak
+#   underflow untuk p besar.
 
 
 import numpy as np
 
 class KNN:
-    def __init__(self, k=5, metric="euclidean", weights="uniform", missing="error"):
+    def __init__(self, k=5, metric="euclidean", weights="uniform", missing="error", p=1.0):
         if k < 1:
             raise ValueError("k harus >= 1")
         if metric not in ("euclidean", "manhattan"):
@@ -19,6 +35,9 @@ class KNN:
         self.metric = metric
         self.weights = weights
         self.missing = missing
+        if p <= 0:
+            raise ValueError("p harus > 0")
+        self.p = float(p)
 
     def _cek_nan(self, X):
         if self.missing == "error" and np.isnan(X).any():
@@ -66,7 +85,9 @@ class KNN:
         # kalo ada tetangga yg jaraknya 0 (datanya sama persis), berarti hanya tetangga itu yang dihitung
         if (jarak == 0).any():
             return (jarak == 0).astype(float)
-        return 1.0 / jarak
+        if self.p == 1.0:
+            return 1.0 / jarak                  # versi lama, hasil bit-identik
+        return (jarak.min() / jarak) ** self.p  # = 1/jarak^p setelah dinormalisasi
 
     def predict_proba(self, X):
         if not hasattr(self, "X_train_"):
@@ -93,7 +114,7 @@ class KNN:
 
     def save(self, path):
         np.savez(path, X_train=self.X_train_, y_train=self.y_train_,
-                 k=self.k, metric=self.metric, weights=self.weights, missing=self.missing)
+                 k=self.k, metric=self.metric, weights=self.weights, missing=self.missing, p=self.p)
 
     @classmethod
     def load(cls, path):
@@ -102,7 +123,8 @@ class KNN:
             path = path + ".npz"
         data = np.load(path)
         model = cls(k=int(data["k"]), metric=str(data["metric"]),
-                    weights=str(data["weights"]), missing=str(data["missing"]))
+                    weights=str(data["weights"]), missing=str(data["missing"]),
+                    p=float(data["p"]) if "p" in data.files else 1.0)
         model.X_train_ = data["X_train"]
         model.y_train_ = data["y_train"]
         model.classes_ = np.unique(model.y_train_)

@@ -5,7 +5,7 @@
 import numpy as np
 
 class KNN:
-    def __init__(self, k=5, metric="euclidean", weights="uniform", missing="error"):
+    def __init__(self, k=5, metric="euclidean", weights="uniform", missing="error", bobot_fitur=None):
         if k < 1:
             raise ValueError("k harus >= 1")
         if metric not in ("euclidean", "manhattan"):
@@ -18,6 +18,7 @@ class KNN:
         self.metric = metric
         self.weights = weights
         self.missing = missing
+        self.bobot_fitur = None if bobot_fitur is None else np.array(bobot_fitur, dtype=float)
 
     def _cek_nan(self, X):
         if self.missing == "error" and np.isnan(X).any():
@@ -28,6 +29,8 @@ class KNN:
         y = np.array(y)
         if X.ndim != 2 or len(X) != len(y):
             raise ValueError("X harus 2 dimensi dan jumlah barisnya sama dengan panjang y")
+        if self.bobot_fitur is not None and len(self.bobot_fitur) != X.shape[1]:
+            raise ValueError("panjang bobot_fitur harus sama dengan jumlah fitur")
         if self.k > len(X):
             raise ValueError("k lebih besar dari jumlah data latih")
         self._cek_nan(X)
@@ -40,19 +43,24 @@ class KNN:
         return self
 
     def _jarak_data(self, x):
-        """jarak satu data uji x ke semua data latih"""
-        selisih = self.X_train_ - x         
-        ada = ~np.isnan(selisih)                # true kalo kedua nilainya terisi
+        """jarak satu data uji x ke semua data latih (hasilnya array sepanjang jumlah data latih)"""
+        selisih = self.X_train_ - x          
+        ada = ~np.isnan(selisih)                # true kalau kedua nilainya terisi
         selisih = np.where(ada, selisih, 0.0)   # fitur yang kosong gaikut dihitung
 
-        if self.metric == "euclidean":
-            total = (selisih ** 2).sum(axis=1)
+        if self.bobot_fitur is None:
+            w = np.ones(len(x))
         else:
-            total = np.abs(selisih).sum(axis=1)
+            w = self.bobot_fitur
 
-        jumlah_ada = ada.sum(axis=1)
-        total = total * len(x) / np.maximum(jumlah_ada, 1)
-        total[jumlah_ada == 0] = np.inf         # tdk ada fitur yang bisa dibandingkan
+        if self.metric == "euclidean":
+            total = (w * selisih ** 2).sum(axis=1)
+        else:
+            total = (w * np.abs(selisih)).sum(axis=1)
+
+        bobot_ada = (w * ada).sum(axis=1)
+        total = total * w.sum() / np.maximum(bobot_ada, 1e-12)
+        total[bobot_ada == 0] = np.inf          # tdk ada fitur yang bisa dibandingkan
 
         if self.metric == "euclidean":
             return np.sqrt(total)
@@ -61,8 +69,7 @@ class KNN:
     def _bobot(self, jarak):
         if self.weights == "uniform":
             return np.ones(len(jarak))
-
-        # kalo ada tetangga yg jaraknya 0 (datanya sama persis), berarti hanya tetangga itu yang dihitung
+        # kalo ada tetangga berjarak 0 (data yang sama persis), hanya tetangga itu yang dihitung
         if (jarak == 0).any():
             return (jarak == 0).astype(float)
         return 1.0 / jarak
@@ -78,7 +85,7 @@ class KNN:
         hasil = np.zeros((len(X), len(self.classes_)))
         for i, x in enumerate(X):
             jarak = self._jarak_data(x)
-            terdekat = np.argsort(jarak, kind="stable")[:self.k] 
+            terdekat = np.argsort(jarak, kind="stable")[:self.k]   
             label = self.y_train_[terdekat]
             bobot = self._bobot(jarak[terdekat])
             for j, kelas in enumerate(self.classes_):
@@ -92,7 +99,8 @@ class KNN:
 
     def save(self, path):
         np.savez(path, X_train=self.X_train_, y_train=self.y_train_,
-                 k=self.k, metric=self.metric, weights=self.weights, missing=self.missing)
+                 k=self.k, metric=self.metric, weights=self.weights, missing=self.missing,
+                 bobot_fitur=np.ones(0) if self.bobot_fitur is None else self.bobot_fitur)
 
     @classmethod
     def load(cls, path):
@@ -102,6 +110,8 @@ class KNN:
         data = np.load(path)
         model = cls(k=int(data["k"]), metric=str(data["metric"]),
                     weights=str(data["weights"]), missing=str(data["missing"]))
+        if len(data["bobot_fitur"]) > 0:
+            model.bobot_fitur = data["bobot_fitur"]
         model.X_train_ = data["X_train"]
         model.y_train_ = data["y_train"]
         model.classes_ = np.unique(model.y_train_)

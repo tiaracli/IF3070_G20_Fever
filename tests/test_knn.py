@@ -160,6 +160,28 @@ def test_without_nan():
     parsial = KNN(k=7, metric="manhattan", weights="distance", missing="partial").fit(X_latih, y_latih)
     assert np.allclose(biasa.predict_proba(X_uji), parsial.predict_proba(X_uji))
 
+def test_bobot_fitur():
+    X_latih, X_uji, y_latih, _ = siapkan_data()
+    a = KNN(k=7, metric="manhattan", weights="distance").fit(X_latih, y_latih)
+    b = KNN(k=7, metric="manhattan", weights="distance", bobot_fitur=np.ones(X_latih.shape[1])).fit(X_latih, y_latih)
+    assert np.array_equal(a.predict_proba(X_uji), b.predict_proba(X_uji))
+    w = np.ones(X_latih.shape[1]); w[:10] = 0
+    c = KNN(k=7, weights="distance", bobot_fitur=w).fit(X_latih, y_latih)
+    sk = KNeighborsClassifier(n_neighbors=7, weights="distance").fit(X_latih[:, 10:], y_latih)
+    assert np.allclose(c.predict_proba(X_uji), sk.predict_proba(X_uji[:, 10:]))
+
+    harus_error(lambda: KNN(bobot_fitur=np.ones(3)).fit(X_latih, y_latih), ValueError)
+
+
+def test_saveload_bobot():
+    X_latih, X_uji, y_latih, _ = siapkan_data()
+    w = np.linspace(0.1, 1, X_latih.shape[1])
+    model = KNN(k=9, metric="manhattan", weights="distance", bobot_fitur=w).fit(X_latih, y_latih)
+    model.save("tmp_knn")
+    model2 = KNN.load("tmp_knn")
+    os.remove("tmp_knn.npz")
+    assert np.array_equal(model2.bobot_fitur, w)
+    assert np.array_equal(model2.predict_proba(X_uji), model.predict_proba(X_uji))
 
 if __name__ == "__main__":
     test_sama_sklearn()
@@ -175,4 +197,6 @@ if __name__ == "__main__":
     test_nan_prediksi()
     test_saveload_partial()
     test_without_nan()
+    test_bobot_fitur()
+    test_saveload_bobot()
     print("semua tes lolos")

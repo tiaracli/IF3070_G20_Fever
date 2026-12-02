@@ -2,7 +2,6 @@
 # missing="error" : NaN ditolak, harus diisi dulu di preprocessing
 # missing="partial" : jarak nya hanya dihitung dari fitur yang terisi di kedua data,lalu dikali (jumlah fitur / jumlah fitur yang dipakai)
 
-
 import numpy as np
 
 class KNN:
@@ -40,7 +39,7 @@ class KNN:
         self.classes_ = np.unique(y)
         return self
 
-    def _jarak_satu(self, x):
+    def _jarak_data(self, x):
         """jarak satu data uji x ke semua data latih"""
         selisih = self.X_train_ - x         
         ada = ~np.isnan(selisih)                # true kalo kedua nilainya terisi
@@ -62,7 +61,7 @@ class KNN:
     def _bobot(self, jarak):
         if self.weights == "uniform":
             return np.ones(len(jarak))
-        
+
         # kalo ada tetangga yg jaraknya 0 (datanya sama persis), berarti hanya tetangga itu yang dihitung
         if (jarak == 0).any():
             return (jarak == 0).astype(float)
@@ -78,8 +77,8 @@ class KNN:
 
         hasil = np.zeros((len(X), len(self.classes_)))
         for i, x in enumerate(X):
-            jarak = self._jarak_satu(x)
-            terdekat = np.argsort(jarak, kind="stable")[:self.k]  
+            jarak = self._jarak_data(x)
+            terdekat = np.argsort(jarak, kind="stable")[:self.k] 
             label = self.y_train_[terdekat]
             bobot = self._bobot(jarak[terdekat])
             for j, kelas in enumerate(self.classes_):

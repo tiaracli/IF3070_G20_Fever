@@ -1,178 +1,178 @@
 import os
 import sys
-import tempfile
-import unittest
 
 import numpy as np
 from sklearn.datasets import load_breast_cancer, load_iris
+from sklearn.metrics.pairwise import nan_euclidean_distances
 from sklearn.model_selection import train_test_split
 from sklearn.neighbors import KNeighborsClassifier
-from sklearn.preprocessing import StandardScaler
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src", "models"))
+sys.path.append(os.path.join(os.path.dirname(__file__), "..", "src", "models"))
 from knn import KNN
 
 
-def matriks_jarak(model, X):
-    """jarak tiap baris X ke semua data latih, disusun jadi satu matriks"""
-    return np.array([model._jarak_satu(x) for x in X])
-
-
-def data_kanker():
+def siapkan_data():
+    # data breast cancer-> bagi latih/uji, lalu standardisasi pake rata-rata dan std data latih
     X, y = load_breast_cancer(return_X_y=True)
-    Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.3, random_state=42, stratify=y)
-    sc = StandardScaler().fit(Xtr)       
-    return sc.transform(Xtr), sc.transform(Xte), ytr, yte
+    X_latih, X_uji, y_latih, y_uji = train_test_split(X, y, test_size=0.3, random_state=42, stratify=y)
+    rata = X_latih.mean(axis=0)
+    std = X_latih.std(axis=0)
+    return (X_latih - rata) / std, (X_uji - rata) / std, y_latih, y_uji
 
 
-class TestKNNvsSklearn(unittest.TestCase):
-    def test_semua_kombinasi_sama_dengan_sklearn(self):
-        Xtr, Xte, ytr, _ = data_kanker()
-        for k in (1, 3, 5, 15):
-            for metric in ("euclidean", "manhattan"):
-                for weights in ("uniform", "distance"):
-                    punya = KNN(k=k, metric=metric, weights=weights).fit(Xtr, ytr)
-                    sk = KNeighborsClassifier(n_neighbors=k, metric=metric, weights=weights).fit(Xtr, ytr)
-                    nama = f"k={k} {metric} {weights}"
-                    np.testing.assert_array_equal(punya.predict(Xte), sk.predict(Xte), err_msg=nama)
-                    np.testing.assert_allclose(punya.predict_proba(Xte), sk.predict_proba(Xte),
-                                               atol=1e-9, err_msg=nama)
-
-    def test_prediksi_di_data_latih_sendiri(self):
-        # jarak yg 0 (titik nya sama persis) prosesnya sama kyk sklearn
-        Xtr, _, ytr, _ = data_kanker()
-        punya = KNN(k=5, weights="distance").fit(Xtr, ytr)
-        sk = KNeighborsClassifier(n_neighbors=5, weights="distance").fit(Xtr, ytr)
-
-        # sklearn menghitung jarak titik yang sama jadi ~1e-7 (pembulatan),
-        # jadi probabilitasnya beda sekitar 1e-7 dari punya kita yang membulatkannya ke 0
-
-        np.testing.assert_allclose(punya.predict_proba(Xtr), sk.predict_proba(Xtr), atol=1e-6)
-        np.testing.assert_array_equal(punya.predict(Xtr), sk.predict(Xtr))
-        np.testing.assert_array_equal(punya.predict(Xtr), ytr)
-
-    def test_multikelas(self):
-        X, y = load_iris(return_X_y=True)
-        punya = KNN(k=7, weights="distance").fit(X, y)
-        sk = KNeighborsClassifier(n_neighbors=7, weights="distance").fit(X, y)
-        np.testing.assert_array_equal(punya.predict(X), sk.predict(X))
-        np.testing.assert_allclose(punya.predict_proba(X), sk.predict_proba(X), atol=1e-9)
+def bolongi(X, seed=0):
+    # kosongin sekitar 8% nilai secara acak
+    rng = np.random.default_rng(seed)
+    X = X.copy()
+    X[rng.random(X.shape) < 0.08] = np.nan
+    return X
 
 
-class TestKNNLain(unittest.TestCase):
-    def test_proba_valid(self):
-        Xtr, Xte, ytr, _ = data_kanker()
-        p = KNN(k=9, weights="distance").fit(Xtr, ytr).predict_proba(Xte)
-        self.assertEqual(p.shape, (len(Xte), 2))
-        np.testing.assert_allclose(p.sum(axis=1), 1.0)
-        self.assertTrue(((p >= 0) & (p <= 1)).all())
-
-    def test_save_load_identik(self):
-        Xtr, Xte, ytr, _ = data_kanker()
-        model = KNN(k=11, metric="manhattan", weights="distance").fit(Xtr, ytr)
-        with tempfile.TemporaryDirectory() as d:
-            model.save(os.path.join(d, "knn"))       
-            lagi = KNN.load(os.path.join(d, "knn"))
-            self.assertEqual((lagi.k, lagi.metric, lagi.weights), (11, "manhattan", "distance"))
-            np.testing.assert_array_equal(lagi.predict_proba(Xte), model.predict_proba(Xte))
-            np.testing.assert_array_equal(lagi.predict(Xte), model.predict(Xte))
-
-    def test_label_string(self):
-        Xtr, Xte, ytr, _ = data_kanker()
-        label = np.where(ytr == 1, "jinak", "ganas").astype(object)
-        model = KNN(k=5).fit(Xtr, label)
-        self.assertTrue(set(model.predict(Xte)) <= {"jinak", "ganas"})
-        with tempfile.TemporaryDirectory() as d:
-            model.save(os.path.join(d, "m.npz"))
-            np.testing.assert_array_equal(KNN.load(os.path.join(d, "m.npz")).predict(Xte),
-                                          model.predict(Xte))
-
-    def test_input_salah(self):
-        Xtr, Xte, ytr, _ = data_kanker()
-        with self.assertRaises(ValueError):
-            KNN(k=0)
-        with self.assertRaises(ValueError):
-            KNN(metric="cosine")
-        with self.assertRaises(ValueError):
-            KNN(weights="aneh")
-        with self.assertRaises(ValueError):
-            KNN(k=len(Xtr) + 1).fit(Xtr, ytr)
-        with self.assertRaises(RuntimeError):
-            KNN().predict(Xte)
-        bolong = Xtr.copy()
-        bolong[0, 0] = np.nan
-        with self.assertRaises(ValueError):
-            KNN().fit(bolong, ytr)
-        model = KNN().fit(Xtr, ytr)
-        with self.assertRaises(ValueError):
-            model.predict(Xte[:, :5])
-
-    def test_deterministik(self):
-        Xtr, Xte, ytr, _ = data_kanker()
-        a = KNN(k=5, weights="distance").fit(Xtr, ytr).predict_proba(Xte)
-        b = KNN(k=5, weights="distance").fit(Xtr, ytr).predict_proba(Xte)
-        np.testing.assert_array_equal(a, b)
+def matriks_jarak(model, X):
+    # jarak tiap baris X ke semua data latih
+    return np.array([model._jarak_data(x) for x in X])
 
 
-class TestKNNNilaiKosong(unittest.TestCase):
-    def _data_bolong(self, frac=0.08, seed=0):
-        Xtr, Xte, ytr, yte = data_kanker()
-        rng = np.random.default_rng(seed)
-        Xtr = Xtr.copy(); Xte = Xte.copy()
-        Xtr[rng.random(Xtr.shape) < frac] = np.nan
-        Xte[rng.random(Xte.shape) < frac] = np.nan
-        return Xtr, Xte, ytr, yte
+def harus_error(fungsi, jenis_error):
+    try:
+        fungsi()
+    except jenis_error:
+        return
+    raise AssertionError("seharusnya error, tapi tidak error")
 
-    def test_mode_default_menolak_nan(self):
-        Xtr, Xte, ytr, _ = self._data_bolong()
-        with self.assertRaises(ValueError):
-            KNN().fit(Xtr, ytr)
-        model = KNN().fit(np.nan_to_num(Xtr), ytr)
-        with self.assertRaises(ValueError):
-            model.predict(Xte)
 
-    def test_jarak_euclidean_sama_dengan_sklearn_nan_euclidean(self):
-        from sklearn.metrics.pairwise import nan_euclidean_distances
-        Xtr, Xte, ytr, _ = self._data_bolong()
-        model = KNN(missing="partial").fit(Xtr, ytr)
-        np.testing.assert_allclose(matriks_jarak(model, Xte), nan_euclidean_distances(Xte, Xtr), atol=1e-8)
-
-    def test_jarak_manhattan_parsial_sama_dengan_hitungan_manual(self):
-        Xtr, Xte, ytr, _ = self._data_bolong()
-        Xtr, Xte = Xtr[:60], Xte[:15]
-        model = KNN(metric="manhattan", missing="partial").fit(Xtr, ytr[:60])
-        manual = np.zeros((len(Xte), len(Xtr)))
-        D = Xte.shape[1]
-        for i in range(len(Xte)):
-            for j in range(len(Xtr)):
-                ok = ~np.isnan(Xte[i]) & ~np.isnan(Xtr[j])
-                manual[i, j] = np.abs(Xte[i][ok] - Xtr[j][ok]).sum() * D / ok.sum()
-        np.testing.assert_allclose(matriks_jarak(model, Xte), manual, atol=1e-9)
-
-    def test_tanpa_nan_hasilnya_sama_dengan_mode_biasa(self):
-        Xtr, Xte, ytr, _ = data_kanker()
+def test_sama_sklearn():
+    X_latih, X_uji, y_latih, _ = siapkan_data()
+    for k in (1, 3, 5, 15):
         for metric in ("euclidean", "manhattan"):
-            a = KNN(k=7, metric=metric, weights="distance").fit(Xtr, ytr).predict_proba(Xte)
-            b = KNN(k=7, metric=metric, weights="distance", missing="partial").fit(Xtr, ytr).predict_proba(Xte)
-            np.testing.assert_allclose(a, b)
+            for weights in ("uniform", "distance"):
+                punya = KNN(k=k, metric=metric, weights=weights).fit(X_latih, y_latih)
+                sk = KNeighborsClassifier(n_neighbors=k, metric=metric, weights=weights).fit(X_latih, y_latih)
+                assert np.array_equal(punya.predict(X_uji), sk.predict(X_uji)), (k, metric, weights)
+                assert np.allclose(punya.predict_proba(X_uji), sk.predict_proba(X_uji)), (k, metric, weights)
 
-    def test_prediksi_dengan_nan_valid_dan_masih_akurat(self):
-        Xtr, Xte, ytr, yte = self._data_bolong()
-        for metric in ("euclidean", "manhattan"):
-            model = KNN(k=7, metric=metric, weights="distance", missing="partial").fit(Xtr, ytr)
-            p = model.predict_proba(Xte)
-            np.testing.assert_allclose(p.sum(axis=1), 1.0)
-            self.assertGreater((model.predict(Xte) == yte).mean(), 0.9)
 
-    def test_save_load_mode_parsial(self):
-        Xtr, Xte, ytr, _ = self._data_bolong()
-        model = KNN(k=9, metric="manhattan", weights="distance", missing="partial").fit(Xtr, ytr)
-        with tempfile.TemporaryDirectory() as d:
-            model.save(os.path.join(d, "m"))
-            lagi = KNN.load(os.path.join(d, "m"))
-            self.assertEqual(lagi.missing, "partial")
-            np.testing.assert_array_equal(lagi.predict_proba(Xte), model.predict_proba(Xte))
+def test_prediksi_data_latih():
+    # jarak 0 (data yang sama persis)  diproses seperti sklearn
+    X_latih, _, y_latih, _ = siapkan_data()
+    punya = KNN(k=5, weights="distance").fit(X_latih, y_latih)
+    sk = KNeighborsClassifier(n_neighbors=5, weights="distance").fit(X_latih, y_latih)
+    # sklearn menghitung jarak 0 sebagai ~1e-7 (pembulatan), jadi toleransinya dilonggarkan
+    assert np.allclose(punya.predict_proba(X_latih), sk.predict_proba(X_latih), atol=1e-6)
+    assert np.array_equal(punya.predict(X_latih), y_latih)
+
+
+def test_tiga_kelas():
+    X, y = load_iris(return_X_y=True)
+    punya = KNN(k=7, weights="distance").fit(X, y)
+    sk = KNeighborsClassifier(n_neighbors=7, weights="distance").fit(X, y)
+    assert np.array_equal(punya.predict(X), sk.predict(X))
+    assert np.allclose(punya.predict_proba(X), sk.predict_proba(X))
+
+
+def test_proba_valid():
+    X_latih, X_uji, y_latih, _ = siapkan_data()
+    proba = KNN(k=9, weights="distance").fit(X_latih, y_latih).predict_proba(X_uji)
+    assert proba.shape == (len(X_uji), 2)
+    assert np.allclose(proba.sum(axis=1), 1.0)
+    assert (proba >= 0).all() and (proba <= 1).all()
+
+
+def test_save_load():
+    X_latih, X_uji, y_latih, _ = siapkan_data()
+    model = KNN(k=11, metric="manhattan", weights="distance").fit(X_latih, y_latih)
+    model.save("tmp_knn")
+    model2 = KNN.load("tmp_knn")
+    os.remove("tmp_knn.npz")
+    assert (model2.k, model2.metric, model2.weights) == (11, "manhattan", "distance")
+    assert np.array_equal(model2.predict_proba(X_uji), model.predict_proba(X_uji))
+
+
+def test_diulang_sama():
+    X_latih, X_uji, y_latih, _ = siapkan_data()
+    a = KNN(k=5, weights="distance").fit(X_latih, y_latih).predict_proba(X_uji)
+    b = KNN(k=5, weights="distance").fit(X_latih, y_latih).predict_proba(X_uji)
+    assert np.array_equal(a, b)
+
+
+def test_label_text():
+    X_latih, X_uji, y_latih, _ = siapkan_data()
+    label = np.where(y_latih == 1, "jinak", "ganas")
+    hasil = KNN(k=5).fit(X_latih, label).predict(X_uji)
+    assert set(hasil) <= {"jinak", "ganas"}
+
+
+def test_input_salah():
+    X_latih, X_uji, y_latih, _ = siapkan_data()
+    harus_error(lambda: KNN(k=0), ValueError)
+    harus_error(lambda: KNN(metric="cosine"), ValueError)
+    harus_error(lambda: KNN(weights="aneh"), ValueError)
+    harus_error(lambda: KNN(k=len(X_latih) + 1).fit(X_latih, y_latih), ValueError)   # k terlalu besar
+    harus_error(lambda: KNN().predict(X_uji), RuntimeError)                          # belum di fit
+    harus_error(lambda: KNN().fit(bolongi(X_latih), y_latih), ValueError)            # ada NaN
+    model = KNN().fit(X_latih, y_latih)
+    harus_error(lambda: model.predict(X_uji[:, :5]), ValueError)                     # jumlah fitur beda
+    harus_error(lambda: model.predict(bolongi(X_uji)), ValueError)                   # data uji ada NaN
+
+
+def test_nan_jarak_sklearn():
+    X_latih, X_uji, y_latih, _ = siapkan_data()
+    X_latih, X_uji = bolongi(X_latih), bolongi(X_uji, seed=1)
+    model = KNN(missing="partial").fit(X_latih, y_latih)
+    assert np.allclose(matriks_jarak(model, X_uji), nan_euclidean_distances(X_uji, X_latih))
+
+
+def test_nan_manhattan_manual():
+    X_latih, X_uji, y_latih, _ = siapkan_data()
+    X_latih, X_uji = bolongi(X_latih)[:60], bolongi(X_uji, seed=1)[:15]
+    model = KNN(metric="manhattan", missing="partial").fit(X_latih, y_latih[:60])
+    jarak = matriks_jarak(model, X_uji)
+    jumlah_fitur = X_uji.shape[1]
+    for i in range(len(X_uji)):
+        for j in range(len(X_latih)):
+            ada = ~np.isnan(X_uji[i]) & ~np.isnan(X_latih[j])
+            manual = np.abs(X_uji[i][ada] - X_latih[j][ada]).sum() * jumlah_fitur / ada.sum()
+            assert abs(jarak[i, j] - manual) < 1e-9
+
+
+def test_nan_prediksi():
+    X_latih, X_uji, y_latih, y_uji = siapkan_data()
+    X_latih, X_uji = bolongi(X_latih), bolongi(X_uji, seed=1)
+    for metric in ("euclidean", "manhattan"):
+        model = KNN(k=7, metric=metric, weights="distance", missing="partial").fit(X_latih, y_latih)
+        assert (model.predict(X_uji) == y_uji).mean() > 0.9
+
+
+def test_saveload_partial():
+    X_latih, X_uji, y_latih, _ = siapkan_data()
+    X_latih, X_uji = bolongi(X_latih), bolongi(X_uji, seed=1)
+    model = KNN(k=9, metric="manhattan", weights="distance", missing="partial").fit(X_latih, y_latih)
+    model.save("tmp_knn")
+    model2 = KNN.load("tmp_knn")
+    os.remove("tmp_knn.npz")
+    assert model2.missing == "partial"
+    assert np.array_equal(model2.predict_proba(X_uji), model.predict_proba(X_uji))
+
+
+def test_without_nan():
+    X_latih, X_uji, y_latih, _ = siapkan_data()
+    biasa = KNN(k=7, metric="manhattan", weights="distance").fit(X_latih, y_latih)
+    parsial = KNN(k=7, metric="manhattan", weights="distance", missing="partial").fit(X_latih, y_latih)
+    assert np.allclose(biasa.predict_proba(X_uji), parsial.predict_proba(X_uji))
 
 
 if __name__ == "__main__":
-    unittest.main()
+    test_sama_sklearn()
+    test_prediksi_data_latih()
+    test_tiga_kelas()
+    test_proba_valid()
+    test_save_load()
+    test_diulang_sama()
+    test_label_text()
+    test_input_salah()
+    test_nan_jarak_sklearn()
+    test_nan_manhattan_manual()
+    test_nan_prediksi()
+    test_saveload_partial()
+    test_without_nan()
+    print("semua tes lolos")

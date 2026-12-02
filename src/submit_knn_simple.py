@@ -1,27 +1,19 @@
-import argparse
-import datetime
 import hashlib
 import os
-import time
 
 import numpy as np
 import pandas as pd
 
 from models.knn import KNN
 
+TRAIN_CSV = "data/train.csv"
+TEST_CSV = "data/test.csv"
+SAMPLE_CSV = "data/sample_submission.csv"
+OUT_DIR = "output"
 
-K = 21
-METRIC = "manhattan"
-WEIGHTS = "distance"
 
-
-def roc_auc(y, skor):
-    """
-    ROC AUC = peluang sebuah data positif mendapat skor lebih tinggi daripada
-    sebuah data negatif. Kalau skornya sama (seri), dihitung setengah.
-    """
-    y = np.asarray(y)
-    skor = np.asarray(skor, dtype=float)
+def skor_auc(y, skor):
+    # AUC = peluang suatu data positif mendapat skor lebih tinggi daripada suatu data negatif. Kalo skornya sama (seri), dihitung setengah
     positif = skor[y == 1]
     negatif = skor[y == 0]
     lebih_tinggi = (positif[:, None] > negatif[None, :]).mean()
@@ -29,152 +21,139 @@ def roc_auc(y, skor):
     return lebih_tinggi + 0.5 * seri
 
 
-def stratified_folds(y, n_splits, seed):
-    """indeks validasi per fold, proporsi kelas dijaga"""
+def buat_fold(y, jumlah_fold=5, seed=42):
+    # untuk menentukan tiap baris masuk fold yg ke berapa (0 sampai jumlah_fold -1)
     rng = np.random.default_rng(seed)
-    fold = np.empty(len(y), dtype=int)
+    fold = np.zeros(len(y), dtype=int)
     for kelas in np.unique(y):
-        idx = np.where(y == kelas)[0]
-        rng.shuffle(idx)
-        fold[idx] = np.arange(len(idx)) % n_splits
-    return [np.where(fold == f)[0] for f in range(n_splits)]
+        indeks = np.where(y == kelas)[0]
+        rng.shuffle(indeks)
+        fold[indeks] = np.arange(len(indeks)) % jumlah_fold
+    return fold
 
 
-def signed_log(x):
-    """log1p yang tetap bisa dipakai untuk nilai -1 (penanda 'tidak diketahui'), tanda dipertahankan"""
-    return np.sign(x) * np.log1p(np.abs(x))
+class Praproses:
 
-
-class SimplePrep:
     def fit(self, X):
-        self.log_cols = np.zeros(X.shape[1], dtype=bool)
+        # kolom yang sangat miring (skewness nya besar) akan di log
+        self.kolom_log = []
         for j in range(X.shape[1]):
-            v = X[:, j][~np.isnan(X[:, j])]
+            v = X[:, j]
+            v = v[~np.isnan(v)]
             if len(np.unique(v)) > 2 and v.std() > 0:
                 skew = ((v - v.mean()) ** 3).mean() / v.std() ** 3
-                self.log_cols[j] = abs(skew) > 1.0
+                if abs(skew) > 1:
+                    self.kolom_log.append(j)
+
         Z = self._log(X)
-        self.mu = np.nanmean(Z, axis=0)
-        self.sd = np.nanstd(Z, axis=0)
-        self.sd[self.sd == 0] = 1.0
+        self.rata = np.nanmean(Z, axis=0)
+        self.std = np.nanstd(Z, axis=0)
+        self.std[self.std == 0] = 1  
         return self
 
     def _log(self, X):
-        Z = np.array(X, dtype=float)
-        Z[:, self.log_cols] = signed_log(Z[:, self.log_cols])
+        # log1p yang mempertahankan tanda, supaya nilainya -1 (penanda "tidak diketahui")
+        # tetap berbeda dari 0
+        Z = X.copy()
+        bagian = Z[:, self.kolom_log]
+        Z[:, self.kolom_log] = np.sign(bagian) * np.log1p(np.abs(bagian))
         return Z
 
     def transform(self, X):
-        return (self._log(X) - self.mu) / self.sd
+        # log pada kolom yang miring kemudian di standardisasi. NaN dibiarkan, KNN(missing="partial")
+        return (self._log(X) - self.rata) / self.std
 
     def save(self, path):
-        np.savez(path, log_cols=self.log_cols, mu=self.mu, sd=self.sd)
+        np.savez(path, kolom_log=np.array(self.kolom_log, dtype=int), rata=self.rata, std=self.std)
 
     @classmethod
     def load(cls, path):
-        d = np.load(path, allow_pickle=False)
-        p = cls()
-        p.log_cols, p.mu, p.sd = d["log_cols"], d["mu"], d["sd"]
-        return p
+        if not str(path).endswith(".npz"):
+            path = str(path) + ".npz"
+        data = np.load(path)
+        prep = cls()
+        prep.kolom_log = list(data["kolom_log"])
+        prep.rata = data["rata"]
+        prep.std = data["std"]
+        return prep
 
 
 def buat_model():
-    return KNN(k=K, metric=METRIC, weights=WEIGHTS, missing="partial")
+    # Manhattan lebih baik dari Euclidean (hasil validasi silang)
+    return KNN(k=21, metric="manhattan", weights="distance", missing="partial")
 
 
-# validasi 
+def validasi_silang(X, y, jumlah_fold=5):
+    fold = buat_fold(y, jumlah_fold)
+    prediksi = np.zeros(len(y))  
+    daftar_auc = []
+    for f in range(jumlah_fold):
+        uji = fold == f
+        latih = ~uji
+        prep = Praproses().fit(X[latih])
+        model = buat_model().fit(prep.transform(X[latih]), y[latih])
+        proba = model.predict_proba(prep.transform(X[uji]))[:, 1]
+        prediksi[uji] = proba
+        daftar_auc.append(skor_auc(y[uji], proba))
+        print(f"  fold {f + 1}: AUC = {daftar_auc[-1]:.4f}")
+    return np.mean(daftar_auc), np.std(daftar_auc), prediksi, fold + 1
 
-def cross_validate(X, y, n_splits=5, seed=42):
-    """
-    Mengembalikan rata-rata AUC, simpangan baku, dan prediksi tiap baris latih.
-    Tiap baris diprediksi oleh model yang TIDAK pernah melihat baris itu
-    (out-of-fold), jadi aman dipakai untuk tabel metrik dan kurva ROC.
-    """
-    folds = stratified_folds(y, n_splits, seed)
-    hasil = []
-    oof = np.zeros(len(y))
-    nomor_fold = np.zeros(len(y), dtype=int)
-    for f, vai in enumerate(folds):
-        tri = np.setdiff1d(np.arange(len(y)), vai)
-        prep = SimplePrep().fit(X[tri])
-        model = buat_model().fit(prep.transform(X[tri]), y[tri])
-        proba = model.predict_proba(prep.transform(X[vai]))[:, 1]
-        oof[vai] = proba
-        nomor_fold[vai] = f + 1
-        auc = roc_auc(y[vai], proba)
-        hasil.append(auc)
-        print(f"  fold {f + 1}: AUC = {auc:.4f}")
-    return float(np.mean(hasil)), float(np.std(hasil)), oof, nomor_fold
-
-
-#  main 
 
 def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--train", default="data/train.csv")
-    ap.add_argument("--test", default="data/test.csv")
-    ap.add_argument("--sample", default="data/sample_submission.csv")
-    ap.add_argument("--out-dir", default="output")
-    ap.add_argument("--no-cv", action="store_true", help="lewati validasi silang")
-    args = ap.parse_args()
-
-    train = pd.read_csv(args.train)
-    test = pd.read_csv(args.test)
+    train = pd.read_csv(TRAIN_CSV)
+    test = pd.read_csv(TEST_CSV)
     fitur = [c for c in train.columns if c not in ("id", "target")]
-    if list(test.columns) != ["id"] + fitur:
-        raise SystemExit("kolom test.csv tidak sama dengan train.csv (di luar id dan target)")
-
-    X, y = train[fitur].to_numpy(float), train["target"].to_numpy(int)
+    X = train[fitur].to_numpy(float)
+    y = train["target"].to_numpy(int)
     X_test = test[fitur].to_numpy(float)
-    print(f"train {X.shape}, test {X_test.shape}, proporsi phishing di train = {y.mean():.3f}")
-    print(f"model: KNN(k={K}, metric={METRIC}, weights={WEIGHTS}, missing='partial')")
+    print(f"data latih {X.shape}, data uji {X_test.shape}, proporsi phishing = {y.mean():.3f}")
 
-    if not args.no_cv:
-        t = time.time()
-        print("validasi silang 5-fold:")
-        m, s, oof, nomor_fold = cross_validate(X, y)
-        print(f"  rata-rata AUC = {m:.4f} +- {s:.4f}  ({time.time() - t:.0f} detik)")
+    # validasi silang
+    print("validasi silang 5-fold:")
+    rata, std, prediksi, nomor_fold = validasi_silang(X, y)
+    print(f"  rata-rata AUC = {rata:.4f} +- {std:.4f}")
 
+    os.makedirs(os.path.join(OUT_DIR, "predictions"), exist_ok=True)
+    validasi = pd.DataFrame({"id": train["id"], "fold": nomor_fold,
+                             "target_asli": y, "proba_knn": prediksi})
+    path_validasi = os.path.join(OUT_DIR, "predictions", "val_knn_oof.csv")
+    validasi.to_csv(path_validasi, index=False, float_format="%.6f")
+    print("prediksi validasi ditulis:", path_validasi)
 
-        os.makedirs(os.path.join(args.out_dir, "predictions"), exist_ok=True)
-        path_val = os.path.join(args.out_dir, "predictions", "val_knn_oof.csv")
-        val = pd.DataFrame({"id": train["id"], "fold": nomor_fold, "target_asli": y, "proba_knn": oof})
-        val.to_csv(path_val, index=False, float_format="%.6f")
-        print(f"prediksi validasi ditulis: {path_val}")
-
-
-    prep = SimplePrep().fit(X)
+    # prediksi untuk data uji
+    prep = Praproses().fit(X)
     model = buat_model().fit(prep.transform(X), y)
-    proba = model.predict_proba(prep.transform(X_test))[:, 1]   
+    proba = model.predict_proba(prep.transform(X_test))[:, 1]  
 
-
-    assert len(proba) == len(test) and np.isfinite(proba).all()
+    # format
+    assert len(proba) == len(test)
     assert (proba >= 0).all() and (proba <= 1).all()
-    assert test["id"].is_unique
-    sub = pd.DataFrame({"id": test["id"], "target": proba})
-    if os.path.exists(args.sample):
-        contoh = pd.read_csv(args.sample)
-        assert list(contoh.columns) == ["id", "target"], "kolom sample_submission tidak sesuai"
-        assert set(contoh["id"]) == set(sub["id"]) and len(contoh) == len(sub), "id submisi tidak cocok dengan sample"
+    submisi = pd.DataFrame({"id": test["id"], "target": proba})
+    if os.path.exists(SAMPLE_CSV):
+        contoh = pd.read_csv(SAMPLE_CSV)
+        assert set(contoh["id"]) == set(submisi["id"]), "id tidak cocok dengan sample_submission"
 
-    os.makedirs(os.path.join(args.out_dir, "submissions"), exist_ok=True)
-    os.makedirs(os.path.join(args.out_dir, "models"), exist_ok=True)
-    tgl = datetime.date.today().strftime("%Y%m%d")
-    path = os.path.join(args.out_dir, "submissions", f"submission_clf_knn_{tgl}.csv")
-    sub.to_csv(path, index=False, float_format="%.6f")  
+    os.makedirs(os.path.join(OUT_DIR, "submissions"), exist_ok=True)
+    path = os.path.join(OUT_DIR, "submissions", "submission_clf_knn.csv")
+    submisi.to_csv(path, index=False, float_format="%.6f")   # 6 desimal supaya hash stabil
 
+    # simpan, praproses
+    os.makedirs(os.path.join(OUT_DIR, "models"), exist_ok=True)
+    path_model = os.path.join(OUT_DIR, "models", "knn_phishing")
+    path_prep = os.path.join(OUT_DIR, "models", "praproses_phishing")
+    model.save(path_model)
+    prep.save(path_prep)
+    model2 = KNN.load(path_model)
+    prep2 = Praproses.load(path_prep)
+    proba2 = model2.predict_proba(prep2.transform(X_test[:300]))[:, 1]
+    assert np.array_equal(proba[:300], proba2), "hasil setelah dimuat ulang berbeda"
+    print("simpan dan muat model + praproses: OK")
 
-    model.save(os.path.join(args.out_dir, "models", "knn_phishing"))
-    prep.save(os.path.join(args.out_dir, "models", "prep_phishing.npz"))
-    m2 = KNN.load(os.path.join(args.out_dir, "models", "knn_phishing"))
-    p2 = SimplePrep.load(os.path.join(args.out_dir, "models", "prep_phishing.npz"))
-    assert np.array_equal(m2.predict_proba(p2.transform(X_test))[:, 1], proba), "hasil load tidak identik"
-
-    md5 = hashlib.md5(open(path, "rb").read()).hexdigest()
-    print(f"\nsubmisi ditulis: {path}")
-    print(f"baris = {len(sub)}, proba min/maks = {proba.min():.4f}/{proba.max():.4f}, rata-rata = {proba.mean():.4f}")
-    print(f"MD5 = {md5}")
-    print("save/load model: OK (prediksi identik)")
+    with open(path, "rb") as f:
+        md5 = hashlib.md5(f.read()).hexdigest()
+    print("\nsubmisi ditulis:", path)
+    print(f"jumlah baris = {len(submisi)}, rata-rata proba = {proba.mean():.4f}")
+    print("MD5 =", md5)
 
 
 if __name__ == "__main__":

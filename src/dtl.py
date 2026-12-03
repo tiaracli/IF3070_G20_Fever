@@ -65,6 +65,7 @@ class DecisionTreeScratch:
         min_samples_leaf=1,
         categorical_features=(),
         class_weight=None,
+        leaf_smoothing=0.0,
     ):
         if criterion != "gini":
             raise ValueError("CART uses criterion='gini'")
@@ -77,6 +78,9 @@ class DecisionTreeScratch:
                 raise ValueError(f"{name} must be an integer >= {minimum}")
         if class_weight is not None and class_weight != "balanced" and not isinstance(class_weight, dict):
             raise ValueError("class_weight must be None, 'balanced', or a dict")
+        leaf_smoothing = float(leaf_smoothing)
+        if not np.isfinite(leaf_smoothing) or leaf_smoothing < 0.0:
+            raise ValueError("leaf_smoothing must be a finite number >= 0")
 
         self.criterion = criterion
         self.max_depth = max_depth
@@ -84,6 +88,7 @@ class DecisionTreeScratch:
         self.min_samples_leaf = min_samples_leaf
         self.categorical_features = tuple(categorical_features)
         self.class_weight = dict(class_weight) if isinstance(class_weight, dict) else class_weight
+        self.leaf_smoothing = leaf_smoothing
 
     def _resolve_class_weights(self, classes, encoded):
         if self.class_weight is None:
@@ -119,9 +124,12 @@ class DecisionTreeScratch:
         class_weights = self._resolve_class_weights(classes, encoded)
         indicators = np.zeros((len(y), len(classes)), dtype=np.int64)
         indicators[np.arange(len(y)), encoded] = 1
-        root = self._grow(X, indicators, depth=0, class_weights=class_weights)
+        root_weighted = indicators.sum(axis=0) * class_weights
+        class_prior = root_weighted / float(root_weighted.sum())
+        root = self._grow(X, indicators, depth=0, class_weights=class_weights, class_prior=class_prior)
         self.classes_ = classes
         self.class_weights_ = class_weights
+        self.class_prior_ = class_prior
         self.n_features_in_ = X.shape[1]
         self.root_ = root
         return self
@@ -138,12 +146,19 @@ class DecisionTreeScratch:
 
         return X
 
-    def _grow(self, X, indicators, depth, class_weights):
+    def _grow(self, X, indicators, depth, class_weights, class_prior):
         counts = indicators.sum(axis=0)
         weighted_counts = counts * class_weights
         total_weight = float(weighted_counts.sum())
         n_samples = len(X)
-        node = Node(n_samples=n_samples, proba=weighted_counts / total_weight)
+        # m-estimate probability smoothing (Provost & Domingos, 2003) when leaf_smoothing > 0.
+        if self.leaf_smoothing > 0.0:
+            proba = (weighted_counts + self.leaf_smoothing * class_prior) / (
+                total_weight + self.leaf_smoothing
+            )
+        else:
+            proba = weighted_counts / total_weight
+        node = Node(n_samples=n_samples, proba=proba)
         if (
             depth >= self.max_depth
             or n_samples < self.min_samples_split
@@ -215,8 +230,8 @@ class DecisionTreeScratch:
                 node.missing_go_left = 2 * best_mask.sum() >= n_samples
 
         if best_mask is not None:
-            node.left = self._grow(X[best_mask], indicators[best_mask], depth + 1, class_weights)
-            node.right = self._grow(X[~best_mask], indicators[~best_mask], depth + 1, class_weights)
+            node.left = self._grow(X[best_mask], indicators[best_mask], depth + 1, class_weights, class_prior)
+            node.right = self._grow(X[~best_mask], indicators[~best_mask], depth + 1, class_weights, class_prior)
         return node
 
     @staticmethod

@@ -87,3 +87,15 @@ class TestCART(unittest.TestCase):
             DecisionTreeScratch(class_weight="invalid")
         with self.assertRaisesRegex(ValueError, "positive finite"):
             DecisionTreeScratch(class_weight={0: 1.0, 1: 0.0}).fit(X, y)
+
+    def test_leaf_smoothing_m_estimate_and_validation(self):
+        # 2 negative, 6 positive -> prior = [0.25, 0.75]
+        # Leaf with [0, 2] (n=2) and m=4 -> (0 + 4*0.25)/6 = 1/6, (2 + 4*0.75)/6 = 5/6
+        X = [[0.0], [0.0], [1.0], [1.0], [1.0], [1.0], [1.0], [1.0]]
+        y = [0, 0, 1, 1, 1, 1, 1, 1]
+        model = DecisionTreeScratch(max_depth=1, leaf_smoothing=4.0).fit(X, y)
+        # Left leaf has 2 class-0 samples: (2 + 4*0.25)/6 = 3/6 = 0.5, (0 + 4*0.75)/6 = 3/6 = 0.5
+        # Right leaf has 6 class-1 samples: (0 + 4*0.25)/10 = 0.1, (6 + 4*0.75)/10 = 0.9
+        np.testing.assert_allclose(model.predict_proba([[0.0], [1.0]]), [[0.5, 0.5], [0.1, 0.9]])
+        with self.assertRaisesRegex(ValueError, "leaf_smoothing"):
+            DecisionTreeScratch(leaf_smoothing=-1.0)

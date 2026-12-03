@@ -164,10 +164,21 @@ def main():
     scratch_scores = scores_by_model["CART scratch"]
     report_error_groups(X_val, y_val, scratch_predictions, preprocessing.get_feature_names())
     if args.cost_sensitive:
+        theoretical = 1.0 / 3.0
+        theoretical_preds = np.where(scratch_scores >= theoretical, PHISHING_LABEL, 0)
+        report_metrics("CART scratch (threshold=1/3)", y_val, theoretical_preds, scratch_scores)
+
         threshold = choose_threshold(train)
         adjusted = np.where(scratch_scores >= threshold, PHISHING_LABEL, 0)
         print(f"Cutoff selected on an inner split of training: {threshold:.8g}")
         report_metrics("CART scratch (cost-sensitive)", y_val, adjusted, scratch_scores)
+
+        weighted_cart = DecisionTreeScratch(
+            **TREE_PARAMS, class_weight={0: 1.0, PHISHING_LABEL: 2.0}
+        ).fit(X_train, y_train)
+        weighted_preds = weighted_cart.predict(X_val)
+        weighted_scores = phishing_scores(weighted_cart, X_val)
+        report_metrics("CART scratch (class_weight=1:2)", y_val, weighted_preds, weighted_scores)
 
     if args.output_dir:
         args.output_dir.mkdir(parents=True, exist_ok=True)

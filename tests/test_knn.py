@@ -1,5 +1,4 @@
-# Tes sederhana untuk KNN buatan sendiri, dibandingkan dengan scikit-learn.
-# Tiap fungsi test_... memakai assert. Kalau ada yang gagal, muncul AssertionError.
+# Tes sederhana untuk KNN lalu dibandingkan dengan scikit-learn
 
 import os
 import sys
@@ -15,7 +14,7 @@ from knn import KNN
 
 
 def siapkan_data():
-    # data breast cancer -> bagi latih/uji, lalu standardisasi pakai rata-rata dan std data latih
+    # data breast cancer: bagi latih/uji, lalu standardisasi pakai rata-rata dan std data latih
     X, y = load_breast_cancer(return_X_y=True)
     X_latih, X_uji, y_latih, y_uji = train_test_split(X, y, test_size=0.3, random_state=42, stratify=y)
     rata = X_latih.mean(axis=0)
@@ -24,7 +23,6 @@ def siapkan_data():
 
 
 def bolongi(X, seed=0):
-    # kosongkan sekitar 8% nilai secara acak
     rng = np.random.default_rng(seed)
     X = X.copy()
     X[rng.random(X.shape) < 0.08] = np.nan
@@ -32,12 +30,10 @@ def bolongi(X, seed=0):
 
 
 def matriks_jarak(model, X):
-    # jarak tiap baris X ke semua data latih
     return np.array([model._jarak_data(x) for x in X])
 
 
 def harus_error(fungsi, jenis_error):
-    # memastikan fungsi menimbulkan error 
     try:
         fungsi()
     except jenis_error:
@@ -57,7 +53,6 @@ def test_sama_sklearn():
 
 
 def test_prediksi_data_latih():
-    # jarak 0 (data yang sama persis) harus diproses seperti sklearn
     X_latih, _, y_latih, _ = siapkan_data()
     punya = KNN(k=5, weights="distance").fit(X_latih, y_latih)
     sk = KNeighborsClassifier(n_neighbors=5, weights="distance").fit(X_latih, y_latih)
@@ -167,11 +162,11 @@ def test_without_nan():
 
 def test_bobot_fitur():
     X_latih, X_uji, y_latih, _ = siapkan_data()
-    # bobot semua 1 harus sama dengan tanpa bobot
+
     a = KNN(k=7, metric="manhattan", weights="distance").fit(X_latih, y_latih)
     b = KNN(k=7, metric="manhattan", weights="distance", bobot_fitur=np.ones(X_latih.shape[1])).fit(X_latih, y_latih)
     assert np.array_equal(a.predict_proba(X_uji), b.predict_proba(X_uji))
-    # bobot 0 pada suatu fitur sama dengan membuang fitur itu (euclidean, cocok dengan sklearn)
+
     w = np.ones(X_latih.shape[1]); w[:10] = 0
     c = KNN(k=7, weights="distance", bobot_fitur=w).fit(X_latih, y_latih)
     sk = KNeighborsClassifier(n_neighbors=7, weights="distance").fit(X_latih[:, 10:], y_latih)
@@ -196,7 +191,6 @@ def test_pangkat_p():
     p1 = KNN(k=9, weights="distance", p=1).fit(X_latih, y_latih).predict_proba(X_uji)
     sk = KNeighborsClassifier(n_neighbors=9, weights="distance").fit(X_latih, y_latih).predict_proba(X_uji)
     assert np.allclose(p1, sk)
-    # p=3 harus sama dengan bobot 1/jarak^3 yang dihitung manual
     model = KNN(k=9, weights="distance", p=3).fit(X_latih, y_latih)
     p3 = model.predict_proba(X_uji[:20])
     for i, x in enumerate(X_uji[:20]):
@@ -205,7 +199,7 @@ def test_pangkat_p():
         bobot = 1.0 / jarak[idx] ** 3
         manual = np.array([bobot[y_latih[idx] == c].sum() for c in model.classes_])
         assert np.allclose(p3[i], manual / manual.sum())
-    # p besar tidak boleh menghasilkan NaN
+
     besar = KNN(k=15, weights="distance", p=50).fit(X_latih, y_latih).predict_proba(X_uji)
     assert not np.isnan(besar).any()
     harus_error(lambda: KNN(p=0), ValueError)

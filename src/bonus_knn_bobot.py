@@ -1,14 +1,8 @@
 # Bonus 5 optimasi KNN dengan pembobotan fitur (feature weighting)
-#
-# Di KNN biasa semua fitur dianggap sama penting, padahal sebagian fitur lebih berhubungan dengan target
-# Tiap fitur diberi bobot dari |korelasi|-nya dengan target: bobot = (|r| / |r| terbesar) ** pangkat
-# Bobot dipakai pada jarak (parameter bobot_fitur di models/knn.py) dan dihitung hanya dari data latih.
-#
+
 # Referensi:
 # 1. Wettschereck, Aha, Mohri (1997). A review and empirical evaluation of feature weighting methods for a class of lazy learning algorithms. 
-#    Artificial Intelligence Review 11(1-5):273-314. doi:10.1023/A:1006593614256
 # 2. Kononenko (1994). Estimating attributes: analysis and extensions of RELIEF.
-#    ECML-94, LNCS 784, hlm. 171-182. doi:10.1007/3-540-57868-4_57
 
 import hashlib
 import os
@@ -26,7 +20,7 @@ TEST_CSV = "data/test.csv"
 SAMPLE_CSV = "data/sample_submission.csv"
 OUT_DIR = "output"
 
-PANGKAT_BOBOT = 0.5   # dipilih dari validasi silang: 0, 0.5, 1.0
+PANGKAT_BOBOT = 0.5   
 K_AKHIR = 51     
 P_AKHIR = 8.0
 
@@ -45,7 +39,6 @@ def buat_model(k, p, bobot):
 
 
 def validasi_silang(X, y, k, p, pakai_bobot, n_splits=5, seed=42):
-    # mengembalikan rata-rata AUC, simpangan baku, dan prediksi out-of-fold
     oof = np.zeros(len(y))
     daftar = []
     for vai in stratified_folds(y, n_splits, seed):
@@ -67,7 +60,6 @@ def main():
     y = train["target"].to_numpy(int)
     X_test = test[fitur].to_numpy(float)
 
-    # tabel perbandingan tanpa bobot dan dengan bobot fitur, di dua pengaturan (k, p)
     print("validasi silang 5-fold (AUC):")
     for k, p in [(21, 1.0), (K_AKHIR, P_AKHIR)]:
         for pakai_bobot in (False, True):
@@ -75,7 +67,7 @@ def main():
             nama = "dengan bobot fitur" if pakai_bobot else "tanpa bobot fitur "
             print(f"  k={k:<3} p={p:<3} {nama}: {rata:.4f} +- {std:.4f}")
 
-    # model akhir bonus
+    # model akhir 
     rata, std, oof = validasi_silang(X, y, K_AKHIR, P_AKHIR, True)
     print(f"model akhir bonus: k={K_AKHIR}, p={P_AKHIR}, bobot fitur -> AUC {rata:.4f} +- {std:.4f}")
 

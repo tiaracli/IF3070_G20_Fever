@@ -1,19 +1,8 @@
-# Penjelasan nilai kosong (NaN):
-# missing="error"   : NaN ditolak, harus diisi dulu di preprocessing
-# missing="partial" : jarak hanya dihitung dari fitur yang terisi di KEDUA data, lalu dikali (jumlah fitur / jumlah fitur yang dipakai).
-#                     Rumusnya sama dengan nan_euclidean di scikit-learn.
-#
-# Parameter p (pangkat bobot jarak), hanya dipakai kalau weights="distance":
-#   bobot tetangga = 1 / jarak^p. p=1 sama persis dengan 1/jarak biasa.
-#   Untuk p != 1 dihitung sebagai (jarak_min / jarak)^p, hasilnya identik setelah dinormalisasi tetapi tidak underflow untuk p besar.
-
-#   Referensi: Dudani (1976), IEEE Trans. SMC 6(4):325-327; Shepard (1968), Proc. ACM
-#   National Conference, 517-524; Cunningham & Delany (2020), arXiv:2004.04523.
-#
-# Parameter bobot_fitur (bonus 5): bobot tiap fitur pada jarak, None = semua sama.
+# Penjelasan nilai kosong (NaN)
+# missing="error" : NaN ditolak, harus diisi dulu di preprocessing
+# missing="partial" : jaraknya hanya dihitung dari fitur yang terisi di kedua data, lalu dikali (jumlah fitur/jumlah fitur dipake)
 
 import numpy as np
-
 
 class KNN:
     def __init__(self, k=5, metric="euclidean", weights="uniform", missing="error", bobot_fitur=None, p=1.0):
@@ -74,7 +63,7 @@ class KNN:
 
         bobot_ada = (w * ada).sum(axis=1)
         total = total * w.sum() / np.maximum(bobot_ada, 1e-12)
-        total[bobot_ada == 0] = np.inf          # tdk ada fitur yang bisa dibandingkan
+        total[bobot_ada == 0] = np.inf         
 
         if self.metric == "euclidean":
             return np.sqrt(total)
@@ -85,12 +74,12 @@ class KNN:
     def _bobot(self, jarak):
         if self.weights == "uniform":
             return np.ones(len(jarak))
-        # kalo ada tetangga berjarak 0 (data yang sama persis), hanya tetangga itu yang dihitung
+        # kalo ada tetangga berjarak 0, hanya tetangga itu yang di hitung
         if (jarak == 0).any():
             return (jarak == 0).astype(float)
         if self.p == 1.0:
             return 1.0 / jarak
-        return (jarak.min() / jarak) ** self.p   # = 1/jarak^p setelah dinormalisasi
+        return (jarak.min() / jarak) ** self.p   
 
     def predict_proba(self, X):
         if not hasattr(self, "X_train_"):

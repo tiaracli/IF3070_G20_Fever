@@ -2,29 +2,29 @@
 
 Tugas Besar 2 IF3070 Dasar Inteligensi Artifisial 2026/2027
 
-Kelompok G20 Fever, Sekolah Teknik Elektro dan Informatika, Institut Teknologi Bandung
+Kelompok G20-Fever, Sekolah Teknik Elektro dan Informatika, Institut Teknologi Bandung
 
-Repository ini berisi implementasi empat algoritma supervised learning from scratch, yaitu Decision Tree Learning (CART), K-Nearest Neighbors, Naive Bayes, dan Linear Regression. Tiga algoritma pertama digunakan untuk mendeteksi situs phishing pada Kaggle 1, sedangkan Linear Regression digunakan untuk memprediksi rating overall pemain sepak bola pada Kaggle 2.
+Repository ini berisi tugas besar kami tentang implementasi materi kuliah supervised learning, yaitu membuat model yang belajar dari data berlabel kemudian dipakai untuk menebak data baru atau melakukan prediksi terhadap suatu hal. Dari dua kompetisi Kaggle, terdapat dua study case yang harus diselesaikan berdasarkan dataset yang diberika. Kaggle 1 menebak apakah sebuah situs itu termasuk situs phishing atau situs yang aman, dan Kaggle 2 menebak rating overall dari pemain sepak bola.
 
-![Tree CART top-7](output/figures/dtl_tree_top7_bfs.png)
-
-Sumber: hasil eksperimen kelompok (`output/figures/dtl_tree_top7_bfs.png`)
+Kami mengimplementasikan empat algoritma from scratch dengan NumPy yang telah dipelajari, yaitu Decision Tree Learning (Classification and Regression Trees), K-Nearest Neighbors (KNN), dan Naive Bayes untuk Kaggle 1, serta Linear Regression untuk Kaggle 2. Setiap model nantikan akan dibandingkan dengan versi scikit-learn, bisa disimpan dan dimuat berkali ali, lalu dipakai untuk membuat file submisi Kaggle.
 
 ## Deskripsi Tugas Besar
 
-Situs phishing meniru halaman tepercaya, seperti bank, e-mail, atau toko daring, untuk mencuri data pengguna. Pada Kaggle 1, setiap baris data mewakili satu situs yang sudah diringkas menjadi 81 fitur dari struktur URL, isi halaman, dan informasi domain. Program menghitung peluang sebuah situs termasuk phishing, lalu peluang itu dinilai dengan ROC AUC.
+Situs phishing meniru halaman agar terlihat tepercaya, seperti bank, e-mail, atau toko daring, untuk mencuri data user. Di Kaggle 1, setiap baris data mewakili satu situs yang sudah diringkas menjadi 81 fitur, seperti panjang URL, jumlah tautan di halaman, dan umur dari domain. Model nantikan akan menghitung peluang sebuah situs termasuk phishing, lalu hasilnya dinilai dengan metrik ROC AUC.
 
-Pada Kaggle 2, program memprediksi rating overall pemain sepak bola dari 48 atribut, mulai dari profil pemain, nilai pasar, atribut teknis dan fisik, sampai atribut khusus kiper. Rating berupa angka kontinu, sehingga persoalan ini diselesaikan dengan regresi dan dinilai dengan RMSE.
+Gambar di bawah adalah tujuh node pertama dari pohon CART yang kami latih untuk Kaggle 1. Dari sini terlihat fitur yang paling awal dipakai untuk memisahkan situs phishing dan situs aman, yaitu `indeks_google`.
 
-Kedua persoalan dikerjakan dengan alur yang sama. Data latih dibagi menjadi train set dan validation set sebelum preprocessing, preprocessing hanya belajar dari train set, lalu model from scratch dilatih, dibandingkan dengan versi scikit-learn, disimpan, dan dipakai untuk submisi Kaggle.
+![Tree CART top-7](output/figures/dtl_tree_top7_bfs.png)
 
-![Graf Naive Bayes](output/figures/grafnaivebayes_chosen.png)
+Sumber: hasil percobaan kelompok (`output/figures/dtl_tree_top7_bfs.png`)
 
-Sumber: hasil eksperimen kelompok (`output/figures/grafnaivebayes_chosen.png`)
+Di Kaggle 2, model menebak rating overall pemain dari 48 atribut, dari profil pemain, nilai pasar, kemampuan teknis pemain, dan fisik, sampai atribut khusus untuk kiper. Karena rating berupa angka, persoalan ininanrinya diselesaikan dengan regresi dan dinilai dengan rumus RMSE.
 
-## Persiapan dan Menjalankan Notebook
+Kedua persoalan dikerjakan dengan alur yang sama. Data train akan dibagi dulu menjadi data train dan data validasi, lalu preprocessing akan belajar dari data train, kemudian model ditrain, dibandingkan dengan scikit-learn, disimpan, dan dipakai untuk submisi Kaggle. 
 
-Program ditulis dengan Python 3. Library yang digunakan adalah NumPy, pandas, matplotlib, dan scikit-learn, dengan scikit-learn hanya dipakai sebagai pembanding. Pada Windows, ganti `python3` dengan `python` di semua perintah.
+## Cara menjalankan Notebook 
+
+Kami mengimplementasikan kode dengan python versi Python 3. Library yang dipakai adalah NumPy, pandas, matplotlib, dan scikit-learn, dan scikit-learn hanya dipakai sebagai pembanding untuk membandingkan beberapa model. 
 
 1. Clone repository lalu masuk ke folder repository.
 
@@ -39,42 +39,44 @@ Program ditulis dengan Python 3. Library yang digunakan adalah NumPy, pandas, ma
     python3 -m pip install numpy pandas matplotlib scikit-learn
     ```
 
-3. Unduh dataset dari dua kompetisi Kaggle, lalu simpan di folder `data` seperti pada bagian Dataset.
+3. Unduh dataset dari dua kompetisi Kaggle secara lengkap, lalu simpan di folder `data` seperti di bagian Dataset.
 
-4. Buka `src/G20_Fever_Notebook_Tugas_Besar_2.ipynb` menggunakan VS Code, Jupyter, atau Google Colab.
+4. Buka `src/G20_Fever_Notebook_Tugas_Besar_2.ipynb` dengan aplikasi seperti VS Code, Jupyter, atau Google Colab.
 
 5. Pilih kernel Python yang sudah berisi library di langkah 2.
 
-6. Klik Restart, lalu Run All. Sel Environment Setup akan menambahkan folder `src` ke path. Jika notebook dibuka di Google Colab, sel tersebut juga meng-clone repository ini secara otomatis.
+6. Klik Restart, kemudian Run All. Sel Environment Setup memunculkan folder `src` ke path. Kalau notebook dibuka di Google Colab, sel akan otomatis clone repository ini. 
 
-7. Lihat hasilnya di notebook. Bagian klasifikasi phishing ada di awal notebook, sedangkan bagian regresi rating pemain ada di bawah heading Regresi.
+7. Lihat hasil runnya di notebook. Bagian Kaggle 1 (klasifikasi phishing) ada di awal notebook, sedangkan bagian Kaggle 2 (regresi rating pemain) ada di bawah heading Regresi.
 
-8. Buka folder `output` jika diperlukan. Model, pipeline preprocessing, gambar, dan file submisi disimpan otomatis ke folder `output/models`, `output/preprocessing`, `output/figures`, dan `output/submissions`.
+8. Buka folder `output`. Model, pipeline preprocessing, gambar, dan file submisi otomatis tersimpan di `output/models`, `output/preprocessing`, `output/figures`, dan `output/submissions`.
 
-## Menjalankan Eksperimen
+## Menjalankan Ulang Hasil Percobaan 
 
-Beberapa bagian klasifikasi memiliki file Python tersendiri untuk menjalankan percobaan dengan seed yang tetap.
+Selain melalui notebook, beberapa hasil percobaan Kaggle 1 bisa dijalankan ulang lewat file Python dengan seed yang tetap.
 
 | File Python | Isi | Folder hasil |
 | --- | --- | --- |
 | `src/validate_dtl_phishing.py` | Perbandingan CART from scratch dengan DecisionTreeClassifier | `output/evaluation/cart` |
 | `src/gambar_tree_phishing.py` | Pelatihan CART dan gambar tree dengan parameter top-N | `output/models` dan `output/figures` |
-| `src/compare_phishing_models.py` | Perbandingan seluruh classifier pada validation set yang sama | `output/evaluation/combined` |
+| `src/compare_phishing_models.py` | Perbandingan semua classifier pada data validasi yang sama | `output/evaluation/combined` |
 | `src/bonus_knn_bobot.py` | Optimasi KNN dengan pembobotan fitur | `output` |
 | `src/cost_sensitive_phishing.py` | Cost-sensitive classification | `output/evaluation/cost_sensitive` |
 
-Contoh menjalankannya adalah `python3 -m src.gambar_tree_phishing --train-csv data/train.csv` dari folder utama repository. Pengujian fungsi tersedia di folder `tests`, misalnya `tests/cek_save_load_semua_model.py` untuk memastikan semua model dapat disimpan dan dimuat kembali. Karena seed-nya tetap, nilai dan file submisi yang dihasilkan akan selalu sama.
+- Jalankan dari folder utama repository, contohnya `python3 -m src.gambar_tree_phishing --train-csv data/train.csv`.
+- File di folder `tests` dipakai untuk mengecek fungsi, contohnya `tests/cek_save_load_semua_model.py` untuk memastikan semua model bisa disimpan dan dimuat kembali.
+- Seed-nya tetap, jadi nilai dan file submisi yang keluar akan selalu sama setiap dijalankan.
 
 ## Dataset
 
-Dataset diambil dari dua kompetisi Kaggle dalam format CSV.
+Dataset diambil dari dua competition Kaggle dalam format CSV.
 
-| Dataset | Data latih | Data uji | Jumlah fitur | Target | Kegunaan |
+| Dataset | Data train | Data test | Jumlah fitur | Target | Kegunaan |
 | --- | --- | --- | --- | --- | --- |
 | Klasifikasi phishing | 8.021 baris | 3.409 baris | 81 | `target` 1 untuk phishing, 0 untuk aman | Kaggle 1 |
 | Prediksi rating pemain | 12.883 baris | 5.522 baris | 48 | `target` berupa rating 47 sampai 91 | Kaggle 2 |
 
-Kedua dataset sama-sama memakai nama `train.csv` dan `test.csv`, sehingga harus disimpan di folder yang berbeda. Notebook membaca data phishing dari folder `data` dan data rating pemain dari folder `data/prediksi-bola`, relatif terhadap folder tempat notebook dijalankan.
+Kedua dataset sama-sama bernama `train.csv` dan `test.csv`, jadi harus disimpan di folder yang berbeda. Notebook membaca data phishing dari folder `data` dan data rating pemain dari folder `data/prediksi-bola`, relatif terhadap folder tempat notebook dijalankan.
 
 ```
 data/
@@ -86,24 +88,30 @@ data/
     └── test.csv
 ```
 
-Data latih dibagi menjadi train set dan validation set dengan rasio 80:20 dan seed 42. Data uji hanya digunakan untuk submisi Kaggle. Folder `data` tidak di-commit ke repository, sehingga dataset perlu diunduh sendiri.
+Sebelum preprocessing, data train kami bagi 80:20 menjadi data train dan data validasi dengan seed 42. Data test tidak ikut dipakai saat melatih model dan hanya dipakai untuk membuat file submisi Kaggle. Folder `data` tidak ikut di-commit ke repository, jadi dataset perlu diunduh sendiri dari Kaggle.
 
 ## Model dan Preprocessing
 
-- Decision Tree Learning memakai varian CART dengan Gini impurity, dan dapat menangani nilai null langsung di dalam pohon.
-- K-Nearest Neighbors dipilih dari dua opsi spesifikasi (Logistic Regression atau KNN). Model final Kaggle 1 memakai fitur turunan dengan k = 51 dan bobot jarak berpangkat p = 8.
-- Naive Bayes memakai model campuran, yaitu frekuensi dengan Laplace smoothing untuk kolom biner dan Gaussian untuk kolom numerik, lalu dioptimasi dengan diskretisasi kuantil dan pemilihan fitur.
+- Decision Tree Learning memakai varian CART dengan Gini impurity, dan bisa menangani nilai kosong langsung di dalam pohon.
+- K-Nearest Neighbors dipilih dari dua opsi di spesifikasi (Logistic Regression atau KNN). Model final Kaggle 1 memakai fitur turunan dengan k = 51 dan bobot jarak berpangkat p = 8.
+- Naive Bayes memakai model campuran, yaitu frekuensi dengan Laplace smoothing untuk kolom biner dan distribusi Gaussian untuk kolom numerik, lalu dioptimasi dengan diskretisasi kuantil dan pemilihan fitur.
 - Linear Regression dilatih dengan gradient descent, mendukung regularisasi L1 dan L2, mini-batch, serta normal equation sebagai pembanding. Model final Kaggle 2 adalah satu model untuk setiap posisi pemain.
-- Preprocessing klasifikasi dikerjakan oleh `PhishingPreprocessor` dan `PhishingFeatureBuilder`, sedangkan preprocessing regresi dikerjakan oleh `PrepRegresi`. Ketiganya memakai pola fit dan transform, dan statistiknya hanya diambil dari train set.
+- Preprocessing Kaggle 1 dikerjakan oleh `PhishingPreprocessor` dan `PhishingFeatureBuilder`, sedangkan preprocessing Kaggle 2 dikerjakan oleh `PrepRegresi`. Ketiganya memakai pola fit dan transform, dan semua statistiknya hanya diambil dari data train.
 
-Bonus yang dikerjakan adalah visualisasi tree dengan parameter top-N (Bonus 2), graf Naive Bayes (Bonus 4), optimasi KNN dengan pembobotan fitur dan optimasi Naive Bayes dengan Weighted Naive Bayes WANBIA (Bonus 5), serta cost-sensitive classification (Bonus 6).
+Gambar di bawah adalah graf Naive Bayes setelah pemilihan fitur. Panah yang lebih tebal berarti fitur itu lebih berpengaruh terhadap kelas, dan garis putus-putus menandai pasangan fitur yang masih saling berkorelasi.
+
+![Graf Naive Bayes](output/figures/grafnaivebayes_chosen.png)
+
+Sumber: hasil percobaan kelompok (`output/figures/grafnaivebayes_chosen.png`)
+
+Bonus yang kami kerjakan adalah visualisasi tree dengan parameter top-N (Bonus 2), graf Naive Bayes (Bonus 4), optimasi KNN dengan pembobotan fitur dan optimasi Naive Bayes dengan Weighted Naive Bayes WANBIA (Bonus 5), serta cost-sensitive classification (Bonus 6).
 
 ## Metrik Evaluasi
 
-1. ROC AUC, yaitu kemampuan model membedakan situs phishing dan situs aman pada berbagai threshold. Metrik ini dipakai untuk Kaggle 1, ditambah accuracy, precision, recall, dan F1-score pada validation set.
-2. RMSE, yaitu rata-rata besar kesalahan prediksi rating dalam satuan rating. Metrik ini dipakai untuk Kaggle 2, ditambah MAE dan R² pada validation set.
+1. ROC AUC, yaitu seberapa baik model membedakan situs phishing dan situs aman di berbagai threshold. Metrik ini dipakai untuk Kaggle 1, ditambah detail seperti accuracy, precision, recall, dan F1-score di data validasi.
+2. RMSE, yaitu rata-rata besar kesalahan dalam menebak rating, dnegan satuan rating. Metrik ini dipakai untuk Kaggle 2, ditambah MAE dan R² di data validasi.
 
-Hasil pada validation set:
+Hasil di data validasi:
 
 | Model | Kaggle | Metrik utama |
 | --- | --- | --- |

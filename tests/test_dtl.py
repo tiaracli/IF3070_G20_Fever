@@ -99,3 +99,12 @@ class TestCART(unittest.TestCase):
         np.testing.assert_allclose(model.predict_proba([[0.0], [1.0]]), [[0.5, 0.5], [0.1, 0.9]])
         with self.assertRaisesRegex(ValueError, "leaf_smoothing"):
             DecisionTreeScratch(leaf_smoothing=-1.0)
+
+    def test_entropy_criterion_splits_cleanly(self):
+        model = DecisionTreeScratch(criterion="entropy", max_depth=1).fit(
+            [[1], [2], [3], [4]], [0, 0, 1, 1]
+        )
+        self.assertEqual(model.root_.threshold, 2.5)
+        np.testing.assert_array_equal(model.predict([[2.0], [3.5]]), [0, 1])
+        with self.assertRaisesRegex(ValueError, "criterion"):
+            DecisionTreeScratch(criterion="unknown")

@@ -34,14 +34,21 @@ def _gini(counts):
     return 1.0 - np.square(probabilities).sum(axis=-1)
 
 
-def _split_cost(left_counts, right_counts, min_samples_leaf, class_weights):
+def _entropy(counts):
+    totals = counts.sum(axis=-1, keepdims=True)
+    probabilities = counts / np.where(totals > 0, totals, 1.0)
+    safe_p = np.where(probabilities > 0, probabilities, 1.0)
+    return -np.where(probabilities > 0, probabilities * np.log2(safe_p), 0.0).sum(axis=-1)
+
+
+def _split_cost(left_counts, right_counts, min_samples_leaf, class_weights, impurity_fn):
     n_left = left_counts.sum(axis=-1)
     n_right = right_counts.sum(axis=-1)
     weighted_left = left_counts * class_weights
     weighted_right = right_counts * class_weights
     cost = (
-        weighted_left.sum(axis=-1) * _gini(weighted_left)
-        + weighted_right.sum(axis=-1) * _gini(weighted_right)
+        weighted_left.sum(axis=-1) * impurity_fn(weighted_left)
+        + weighted_right.sum(axis=-1) * impurity_fn(weighted_right)
     )
     valid = (n_left >= min_samples_leaf) & (n_right >= min_samples_leaf)
     return np.where(valid, cost, np.inf)
@@ -67,8 +74,8 @@ class DecisionTreeScratch:
         class_weight=None,
         leaf_smoothing=0.0,
     ):
-        if criterion != "gini":
-            raise ValueError("CART uses criterion='gini'")
+        if criterion not in ("gini", "entropy"):
+            raise ValueError("criterion must be 'gini' or 'entropy'")
         for value, minimum, name in (
             (max_depth, 0, "max_depth"),
             (min_samples_split, 2, "min_samples_split"),
@@ -167,9 +174,10 @@ class DecisionTreeScratch:
         ):
             return node
 
+        impurity_fn = _entropy if self.criterion == "entropy" else _gini
         best_gain = 1e-12
         best_mask = None
-        parent_impurity = _gini(weighted_counts)
+        parent_impurity = impurity_fn(weighted_counts)
         for feature, column in enumerate(X.T):
             categorical = feature in self.categorical_features
             missing = np.fromiter(map(_is_missing, column), dtype=bool, count=n_samples)
@@ -192,12 +200,14 @@ class DecisionTreeScratch:
                     counts - left_if_missing_right,
                     self.min_samples_leaf,
                     class_weights,
+                    impurity_fn,
                 ),
                 _split_cost(
                     left_if_missing_left,
                     counts - left_if_missing_left,
                     self.min_samples_leaf,
                     class_weights,
+                    impurity_fn,
                 ),
             ))
             candidate, direction = np.unravel_index(costs.argmin(), costs.shape)

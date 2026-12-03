@@ -66,6 +66,10 @@ Selain melalui notebook, beberapa hasil percobaan Kaggle 1 bisa dijalankan ulang
 - Jalankan dari folder utama repository, contohnya `python3 -m src.gambar_tree_phishing --train-csv data/train.csv`.
 - File di folder `tests` dipakai untuk mengecek fungsi, contohnya `tests/cek_save_load_semua_model.py` untuk memastikan semua model bisa disimpan dan dimuat kembali.
 - Seed-nya tetap, jadi nilai dan file submisi yang keluar akan selalu sama setiap dijalankan.
+- Semua file di tabel dijalankan dari folder utama repository dengan pola `python3 -m src.<nama_file>`, tanpa `.py` di belakangnya. Kami pakai `-m` karena file-file ini mengimpor file lain lewat folder `src`, jadi kalau dijalankan langsung dengan `python3 src/nama_file.py` bisa muncul error modul tidak ditemukan.
+- Contohnya `python3 -m src.gambar_tree_phishing --train-csv data/train.csv`. File ini kami pakai sebagai contoh karena cuma butuh `train.csv` phishing dan hasilnya paling gampang dicek, yaitu gambar tree yang langsung muncul di `output/figures`. Bagian `--train-csv` menunjukkan lokasi data, jadi kalau datanya disimpan di tempat lain, cukup bagian itu yang diganti. Untuk `bonus_knn_bobot.py` tidak perlu argumen apa pun, cukup `python3 -m src.bonus_knn_bobot`.
+- Untuk mengecek apakah semua model bisa disimpan dan dimuat kembali, jalankan `python3 tests/cek_save_load_semua_model.py` dari folder utama. File ini kami pilih karena save dan load diwajibkan spesifikasi, dan kelima model dicek sekaligus. Setiap model akan ditandai LOLOS atau GAGAL, lalu jumlahnya diringkas di akhir. File ini memakai dataset bawaan scikit-learn, jadi bisa langsung dijalankan tanpa data Kaggle.
+- Seed-nya tetap, jadi nilai dan file hasilnya akan selalu sama setiap dijalankan.
 
 ## Dataset
 
@@ -168,6 +172,6 @@ IF3070_G20_Fever/
 | --- | --- | --- |
 | Tsabita Khoirunnisa | 18224006 | • Data cleaning dan preprocessing klasifikasi<br>• Penanganan nilai null pada DTL<br>• Perbandingan DTL dengan scikit-learn<br>• Bonus visualisasi tree top-N<br>• Release dan pengumpulan |
 | Indah Ramadhani | 18224037 | • Implementasi Linear Regression from scratch<br>• Perbandingan dengan LinearRegression, Ridge, dan Lasso<br>• Model per posisi dan submisi Kaggle 2<br>• Laporan BAB I, subbab 3.4, 4.6, 4.7, BAB VI, dan Pembagian Tugas<br>• Penyuntingan laporan dan README |
-| Tiara Clianta Andiwi | 18224078 | • Implementasi KNN from scratch<br>• Penyimpanan dan pemuatan model<br>• Submisi Kaggle 1<br>• Bonus optimasi KNN<br>• Repository |
+| Tiara Clianta Andiwi | 18224078 | • Implementasi KNN from scratch<br>• Penyimpanan dan pemuatan seluruh model (save dan load)<br>• Evaluasi percobaan berdasarkan submisi Kaggle 1<br>• Bonus optimasi KNN<br>• Laporan subbab 1.4, 3.2, 3.5, 4.3, 4.7, dan 5.3.1<br>• Repository |
 | Salsabila Shofiyah | 18224088 | • Data understanding dan preprocessing regresi<br>• Implementasi Naive Bayes from scratch beserta optimasinya<br>• Bonus graf Naive Bayes dan Weighted Naive Bayes<br>• Laporan subbab 1.3, 2.2, 3.3, 4.4, 5.2, dan 5.3.2<br>• README |
 | Ibrahim Ferizarizqi Permana | 18224120 | • Implementasi DTL (CART) from scratch<br>• Perbandingan seluruh classifier dan error analysis<br>• Bonus cost-sensitive classification<br>• Referensi laporan |

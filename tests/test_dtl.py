@@ -64,3 +64,26 @@ class TestCART(unittest.TestCase):
             [[0, "A"], [0, "B"], [1, "A"], [1, "B"]], [0, 0, 0, 1]
         )
         np.testing.assert_array_equal(model.predict([[0, "B"], [1, "A"], [1, "B"]]), [0, 0, 1])
+
+    def test_class_weight_adjusts_leaf_probabilities_and_predictions(self):
+        # 2 benign (class 0) and 1 phishing (class 1) in one leaf:
+        # unweighted -> P(1) = 1/3 -> predict 0
+        # class_weight={0: 1.0, 1: 3.0} -> weighted P(1) = 3/5 -> predict 1
+        X = [[1.0], [1.0], [1.0]]
+        y = [0, 0, 1]
+        unweighted = DecisionTreeScratch(max_depth=1).fit(X, y)
+        weighted = DecisionTreeScratch(max_depth=1, class_weight={0: 1.0, 1: 3.0}).fit(X, y)
+        np.testing.assert_allclose(unweighted.predict_proba([[1.0]]), [[2 / 3, 1 / 3]])
+        np.testing.assert_array_equal(unweighted.predict([[1.0]]), [0])
+        np.testing.assert_allclose(weighted.predict_proba([[1.0]]), [[2 / 5, 3 / 5]])
+        np.testing.assert_array_equal(weighted.predict([[1.0]]), [1])
+
+    def test_class_weight_balanced_and_validation(self):
+        X = [[0.0], [0.0], [0.0], [1.0]]
+        y = [0, 0, 0, 1]
+        balanced = DecisionTreeScratch(max_depth=0, class_weight="balanced").fit(X, y)
+        np.testing.assert_allclose(balanced.predict_proba([[0.0]]), [[0.5, 0.5]])
+        with self.assertRaisesRegex(ValueError, "class_weight"):
+            DecisionTreeScratch(class_weight="invalid")
+        with self.assertRaisesRegex(ValueError, "positive finite"):
+            DecisionTreeScratch(class_weight={0: 1.0, 1: 0.0}).fit(X, y)

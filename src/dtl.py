@@ -30,14 +30,19 @@ def _is_missing(value):
 
 def _gini(counts):
     totals = counts.sum(axis=-1, keepdims=True)
-    probabilities = counts / np.maximum(totals, 1)
+    probabilities = counts / np.where(totals > 0, totals, 1.0)
     return 1.0 - np.square(probabilities).sum(axis=-1)
 
 
-def _split_cost(left_counts, right_counts, min_samples_leaf):
+def _split_cost(left_counts, right_counts, min_samples_leaf, class_weights):
     n_left = left_counts.sum(axis=-1)
     n_right = right_counts.sum(axis=-1)
-    cost = n_left * _gini(left_counts) + n_right * _gini(right_counts)
+    weighted_left = left_counts * class_weights
+    weighted_right = right_counts * class_weights
+    cost = (
+        weighted_left.sum(axis=-1) * _gini(weighted_left)
+        + weighted_right.sum(axis=-1) * _gini(weighted_right)
+    )
     valid = (n_left >= min_samples_leaf) & (n_right >= min_samples_leaf)
     return np.where(valid, cost, np.inf)
 
@@ -59,6 +64,7 @@ class DecisionTreeScratch:
         min_samples_split=2,
         min_samples_leaf=1,
         categorical_features=(),
+        class_weight=None,
     ):
         if criterion != "gini":
             raise ValueError("CART uses criterion='gini'")
@@ -69,12 +75,31 @@ class DecisionTreeScratch:
         ):
             if not isinstance(value, Integral) or value < minimum:
                 raise ValueError(f"{name} must be an integer >= {minimum}")
+        if class_weight is not None and class_weight != "balanced" and not isinstance(class_weight, dict):
+            raise ValueError("class_weight must be None, 'balanced', or a dict")
 
         self.criterion = criterion
         self.max_depth = max_depth
         self.min_samples_split = min_samples_split
         self.min_samples_leaf = min_samples_leaf
         self.categorical_features = tuple(categorical_features)
+        self.class_weight = dict(class_weight) if isinstance(class_weight, dict) else class_weight
+
+    def _resolve_class_weights(self, classes, encoded):
+        if self.class_weight is None:
+            return np.ones(len(classes), dtype=float)
+        if self.class_weight == "balanced":
+            counts = np.bincount(encoded, minlength=len(classes)).astype(float)
+            return len(encoded) / (len(classes) * counts)
+
+        weights = np.empty(len(classes), dtype=float)
+        for index, label in enumerate(classes):
+            key = label.item() if isinstance(label, np.generic) else label
+            weight = float(self.class_weight.get(key, 1.0))
+            if not np.isfinite(weight) or weight <= 0:
+                raise ValueError(f"class_weight for class {key!r} must be a positive finite number")
+            weights[index] = weight
+        return weights
 
     def fit(self, X, y):
         X = np.asarray(X, dtype=object)
@@ -91,10 +116,12 @@ class DecisionTreeScratch:
 
         X = self._convert_numeric_columns(X)
         classes, encoded = np.unique(np.asarray(y.tolist()), return_inverse=True)
+        class_weights = self._resolve_class_weights(classes, encoded)
         indicators = np.zeros((len(y), len(classes)), dtype=np.int64)
         indicators[np.arange(len(y)), encoded] = 1
-        root = self._grow(X, indicators, depth=0)
+        root = self._grow(X, indicators, depth=0, class_weights=class_weights)
         self.classes_ = classes
+        self.class_weights_ = class_weights
         self.n_features_in_ = X.shape[1]
         self.root_ = root
         return self
@@ -111,10 +138,12 @@ class DecisionTreeScratch:
 
         return X
 
-    def _grow(self, X, indicators, depth):
+    def _grow(self, X, indicators, depth, class_weights):
         counts = indicators.sum(axis=0)
+        weighted_counts = counts * class_weights
+        total_weight = float(weighted_counts.sum())
         n_samples = len(X)
-        node = Node(n_samples=n_samples, proba=counts / n_samples)
+        node = Node(n_samples=n_samples, proba=weighted_counts / total_weight)
         if (
             depth >= self.max_depth
             or n_samples < self.min_samples_split
@@ -125,7 +154,7 @@ class DecisionTreeScratch:
 
         best_gain = 1e-12
         best_mask = None
-        parent_impurity = _gini(counts)
+        parent_impurity = _gini(weighted_counts)
         for feature, column in enumerate(X.T):
             categorical = feature in self.categorical_features
             missing = np.fromiter(map(_is_missing, column), dtype=bool, count=n_samples)
@@ -143,11 +172,21 @@ class DecisionTreeScratch:
             left_if_missing_right = left_counts
             left_if_missing_left = left_counts + missing_counts
             costs = np.column_stack((
-                _split_cost(left_if_missing_right, counts - left_if_missing_right, self.min_samples_leaf),
-                _split_cost(left_if_missing_left, counts - left_if_missing_left, self.min_samples_leaf),
+                _split_cost(
+                    left_if_missing_right,
+                    counts - left_if_missing_right,
+                    self.min_samples_leaf,
+                    class_weights,
+                ),
+                _split_cost(
+                    left_if_missing_left,
+                    counts - left_if_missing_left,
+                    self.min_samples_leaf,
+                    class_weights,
+                ),
             ))
             candidate, direction = np.unravel_index(costs.argmin(), costs.shape)
-            gain = parent_impurity - costs[candidate, direction] / n_samples
+            gain = parent_impurity - costs[candidate, direction] / total_weight
             if gain <= best_gain:
                 continue
 
@@ -176,8 +215,8 @@ class DecisionTreeScratch:
                 node.missing_go_left = 2 * best_mask.sum() >= n_samples
 
         if best_mask is not None:
-            node.left = self._grow(X[best_mask], indicators[best_mask], depth + 1)
-            node.right = self._grow(X[~best_mask], indicators[~best_mask], depth + 1)
+            node.left = self._grow(X[best_mask], indicators[best_mask], depth + 1, class_weights)
+            node.right = self._grow(X[~best_mask], indicators[~best_mask], depth + 1, class_weights)
         return node
 
     @staticmethod

@@ -1,0 +1,3 @@
+model,accuracy,precision,recall,f1,roc_auc
+CART scratch,0.909601,0.894737,0.929193,0.911639,0.959594
+KNN,0.939526,0.960938,0.916770,0.938334,0.982725
